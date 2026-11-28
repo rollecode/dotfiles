@@ -1,3 +1,10 @@
+### 2.83.3: 2026-11-28
+
+* Add Code::Stats hook to cw and claudepersonal
+* Fix date context hook not executable
+* Fix exec bit on tmux layout scripts
+* Keep Claude Code transcripts for 100 years
+
 ### 2.83.2: 2026-11-25
 
 * Count Code::Stats XP per typed character
