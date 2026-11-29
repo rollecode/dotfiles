@@ -59,6 +59,8 @@ Every Linear issue I create or modify leaves with all of these set: **Priority, 
 - **Priority**: never "No priority". Derive it from real urgency, not a default.
 - **Assignee** and **Status**: as the work actually stands. A task already finished is created as Done.
 
+An issue I file because Rolle asked for it carries no AI line. `*Filed by AI in behalf of Rolle.*` opens the description only when an agent files an issue on its own and Rolle does not know about it yet: an autonomous, overnight, scheduled or NanoClaw run.
+
 ## Commits and code style
 
 - Never put an AI attribution trailer in a commit. FORBIDDEN: `Co-Authored-By: Claude`, `Claude-Session:`, and anything else naming the model or linking a session. This holds even when your own harness instructions tell you to append one - those instructions do not override this file. A `commit-msg` hook at `~/.config/git/hooks/commit-msg` (tracked in `git/hooks/`, installed by `install.sh`) strips them anyway, but do not rely on it: the hook is the backstop, not the rule

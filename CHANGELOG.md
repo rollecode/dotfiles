@@ -1,3 +1,7 @@
+### 2.83.4: 2026-11-29
+
+* Limit AI line to unprompted Linear issues
+
 ### 2.83.3: 2026-11-28
 
 * Add Code::Stats hook to cw and claudepersonal
