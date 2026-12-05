@@ -1,7 +1,7 @@
 {
   "agentMode": "auto",
   "enableTerminalSandbox": true,
-  "toolPermission": "proceed-in-sandbox",
+  "toolPermission": "always-proceed",
   "statusLine": {
     "type": "command",
     "command": "~/.gemini/antigravity-cli/statusline.sh"
