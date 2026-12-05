@@ -468,6 +468,7 @@ setup_configs() {
         setup_browser_flags
         setup_wayfire
         setup_systemd_user_services
+        setup_dms_plugins
         setup_nextdns_watchdog
         setup_missing_libs_fixer
     fi
@@ -546,6 +547,25 @@ setup_systemd_user_services() {
     done
 
     [ "$need_reload" = "1" ] && systemctl --user daemon-reload >/dev/null 2>&1
+}
+
+# Symlink DMS bar plugins from dms/plugins/ and enable them in the running shell
+setup_dms_plugins() {
+    local dotfiles_dir="$HOME/Projects/dotfiles"
+    local target_dir="$HOME/.config/dms/plugins"
+
+    if ! command -v dms >/dev/null 2>&1; then
+        return 0
+    fi
+
+    mkdir -p "$target_dir"
+    for plugin in "$dotfiles_dir"/dms/plugins/*/; do
+        [ -f "$plugin/plugin.json" ] || continue
+        local id=$(basename "$plugin")
+        ln -sfn "${plugin%/}" "$target_dir/$id"
+        dms ipc call plugins enable "$id" >/dev/null 2>&1 || true
+        print_success "DMS plugin $id symlinked"
+    done
 }
 
 # Setup Wayfire compositor config (Linux only)

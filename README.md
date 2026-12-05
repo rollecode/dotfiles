@@ -1,6 +1,6 @@
 # Rolle's dotfiles
 
-![Version](https://img.shields.io/badge/version-2.83.4-purple.svg?style=for-the-badge) ![bash](https://img.shields.io/badge/bash-%23121011.svg?style=for-the-badge&color=%23222222&logo=gnu-bash&logoColor=white) ![linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black) ![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white) ![Lua](https://img.shields.io/badge/Lua-2C2D72?style=for-the-badge&logo=lua&logoColor=white) ![Neovim](https://img.shields.io/badge/Neovim-0.10+-57A143?style=for-the-badge&logo=neovim&logoColor=white) ![WezTerm](https://img.shields.io/badge/WezTerm-4E49EE?style=for-the-badge&logo=wezterm&logoColor=white)
+![Version](https://img.shields.io/badge/version-2.84.0-purple.svg?style=for-the-badge) ![bash](https://img.shields.io/badge/bash-%23121011.svg?style=for-the-badge&color=%23222222&logo=gnu-bash&logoColor=white) ![linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black) ![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white) ![Lua](https://img.shields.io/badge/Lua-2C2D72?style=for-the-badge&logo=lua&logoColor=white) ![Neovim](https://img.shields.io/badge/Neovim-0.10+-57A143?style=for-the-badge&logo=neovim&logoColor=white) ![WezTerm](https://img.shields.io/badge/WezTerm-4E49EE?style=for-the-badge&logo=wezterm&logoColor=white)
   
 Cross-platform configuration files for Neovim and WezTerm with OS-specific settings.
 
@@ -440,6 +440,18 @@ Create the file if it doesn't exist, then restart PowerShell or run `. $PROFILE`
 - Gamify streak tracking
 - OS-specific configurations
 - Contextual linter notifications (only for files you're editing)
+
+## Reboot indicator
+
+`dms/plugins/rebootIndicator` is a DMS bar widget, symlinked into `~/.config/dms/plugins` by `install.sh`. It stays hidden until there is something to do, then shows an orange REBOOT and the pending update count. Click it for the reasons and the package list, right-click to check again.
+
+A reboot is flagged when:
+
+* The running kernel's modules are gone from `/usr/lib/modules`
+* The loaded NVIDIA module is older than `nvidia-utils`
+* systemd, glibc, dbus, firmware or microcode were upgraded since boot
+
+The update count comes from the shell's own update daemon, refreshed after every pacman transaction. Add the widget to the bar from DMS settings, or put `{"id": "rebootIndicator", "enabled": true}` in a widget list in `~/.config/dms/settings.json`.
 
 ## Hyprland
 
