@@ -1039,6 +1039,43 @@ setup_claude_code() {
     fi
 }
 
+# Setup Antigravity CLI (agy) statusline
+setup_antigravity() {
+    print_info "Setting up Antigravity CLI..."
+
+    local dotfiles_dir="$HOME/Projects/dotfiles"
+    local agy_dir="$HOME/.gemini/antigravity-cli"
+    local settings_file="$agy_dir/settings.json"
+
+    mkdir -p "$agy_dir"
+    ln -sfn "$dotfiles_dir/antigravity/statusline.sh" "$agy_dir/statusline.sh"
+    print_success "Antigravity statusline symlinked"
+
+    if ! command_exists python3; then
+        print_warning "python3 not found - configure statusLine in ~/.gemini/antigravity-cli/settings.json by hand"
+        return
+    fi
+
+    [ -f "$settings_file" ] || echo '{}' > "$settings_file"
+    if python3 -c '
+import json, sys
+path = sys.argv[1]
+with open(path) as fh:
+    data = json.load(fh)
+desired = {"type": "command", "command": "~/.gemini/antigravity-cli/statusline.sh"}
+if data.get("statusLine") == desired:
+    sys.exit(0)
+data["statusLine"] = desired
+with open(path, "w") as fh:
+    json.dump(data, fh, indent=2)
+    fh.write("\n")
+' "$settings_file"; then
+        print_success "Antigravity statusLine configured in settings.json"
+    else
+        print_warning "Could not update ~/.gemini/antigravity-cli/settings.json"
+    fi
+}
+
 # Optional: install Syncthing
 install_syncthing() {
     if command_exists syncthing; then
@@ -1341,6 +1378,7 @@ main() {
     setup_zellij
     setup_herdr
     setup_model_backends
+    setup_antigravity
 
     # Only ask about Syncthing on Linux/macOS
     if [ "$OS" = "linux" ] || [ "$OS" = "macos" ]; then

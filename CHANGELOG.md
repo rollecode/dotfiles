@@ -1,3 +1,8 @@
+### 2.85.0: 2026-12-05
+
+* Add Antigravity CLI statusline with usage bars
+* Add first-line alignment rule for wrapped UI
+
 ### 2.84.0: 2026-12-05
 
 * Add DMS reboot and update count indicator
