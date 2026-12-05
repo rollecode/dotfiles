@@ -230,17 +230,21 @@ PluginComponent {
               spacing: Theme.spacingS
 
               StyledText {
-                id: pkgName
-                width: Math.min(implicitWidth, parent.width * 0.5)
+                width: parent.width - pkgVersion.width - (pkgVersion.visible ? parent.spacing : 0)
                 text: modelData.name || ""
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.surfaceText
-                elide: Text.ElideRight
+                elide: Text.ElideMiddle
               }
 
+              // Flatpak entries carry no versions.
               StyledText {
-                width: parent.width - pkgName.width - parent.spacing
-                text: `${modelData.fromVersion || ""} → ${modelData.toVersion || ""}`
+                id: pkgVersion
+                readonly property string from: modelData.fromVersion || ""
+                readonly property string to: modelData.toVersion || ""
+                visible: from !== "" || to !== ""
+                width: visible ? Math.min(implicitWidth, parent.width * 0.45) : 0
+                text: from && to ? `${from} → ${to}` : (to || from)
                 font.pixelSize: Theme.fontSizeSmall - 1
                 color: Theme.surfaceVariantText
                 horizontalAlignment: Text.AlignRight
