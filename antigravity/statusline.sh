@@ -193,7 +193,7 @@ printf '%b\n' "$LINE"
 # Mode indicator on row 2, matching Claude Code's bottom mode bar
 MODE_LINE=""
 case "$CYCLE_MODE" in
-  auto)         MODE_LINE="${CYAN}\xE2\x8F\xB5\xE2\x8F\xB5 auto mode on${RESET} ${DIM}(shift+tab to cycle)${RESET}" ;;
+  auto)         MODE_LINE="${YELLOW}\xE2\x8F\xB5\xE2\x8F\xB5 auto mode on${RESET} ${DIM}(shift+tab to cycle)${RESET}" ;;
   accept-edits) MODE_LINE="${MAUVE}\xE2\x8F\xB5\xE2\x8F\xB5 accept edits on${RESET} ${DIM}(shift+tab to cycle)${RESET}" ;;
   plan)         MODE_LINE="${GREEN}\xE2\x8F\xB8 plan mode on${RESET} ${DIM}(shift+tab to cycle)${RESET}" ;;
 esac
