@@ -1056,21 +1056,34 @@ setup_antigravity() {
         return
     fi
 
+    local template="$dotfiles_dir/antigravity/settings.json"
     [ -f "$settings_file" ] || echo '{}' > "$settings_file"
     if python3 -c '
 import json, sys
-path = sys.argv[1]
-with open(path) as fh:
-    data = json.load(fh)
-desired = {"type": "command", "command": "~/.gemini/antigravity-cli/statusline.sh"}
-if data.get("statusLine") == desired:
-    sys.exit(0)
-data["statusLine"] = desired
-with open(path, "w") as fh:
-    json.dump(data, fh, indent=2)
-    fh.write("\n")
-' "$settings_file"; then
-        print_success "Antigravity statusLine configured in settings.json"
+live_path, tpl_path = sys.argv[1], sys.argv[2]
+with open(live_path) as fh:
+    live = json.load(fh)
+with open(tpl_path) as fh:
+    tpl = json.load(fh)
+changed = False
+for k in ("agentMode", "enableTerminalSandbox", "toolPermission", "statusLine"):
+    if k in tpl and k not in live:
+        live[k] = tpl[k]
+        changed = True
+if "permissions" in tpl:
+    perms = live.setdefault("permissions", {})
+    for bucket in ("allow", "ask", "deny"):
+        existing = perms.setdefault(bucket, [])
+        for rule in tpl["permissions"].get(bucket, []):
+            if rule not in existing:
+                existing.append(rule)
+                changed = True
+if changed:
+    with open(live_path, "w") as fh:
+        json.dump(live, fh, indent=2)
+        fh.write("\n")
+' "$settings_file" "$template"; then
+        print_success "Antigravity settings merged into settings.json"
     else
         print_warning "Could not update ~/.gemini/antigravity-cli/settings.json"
     fi

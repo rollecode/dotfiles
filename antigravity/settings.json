@@ -1,0 +1,57 @@
+{
+  "agentMode": "auto",
+  "enableTerminalSandbox": true,
+  "toolPermission": "proceed-in-sandbox",
+  "statusLine": {
+    "type": "command",
+    "command": "~/.gemini/antigravity-cli/statusline.sh"
+  },
+  "permissions": {
+    "allow": [
+      "command(git)",
+      "command(ls)",
+      "command(cat)",
+      "command(head)",
+      "command(tail)",
+      "command(grep)",
+      "command(rg)",
+      "command(find)",
+      "command(stat)",
+      "command(wc)",
+      "command(which)",
+      "command(cp)",
+      "command(mv)",
+      "command(mkdir)",
+      "command(chmod)",
+      "command(ln)",
+      "command(cargo)",
+      "command(node)",
+      "command(npm)",
+      "command(npx)",
+      "command(python3)",
+      "command(jq)",
+      "command(sqlite3)",
+      "command(curl)",
+      "command(rsync)",
+      "command(scp)",
+      "command(ssh)",
+      "command(gh)",
+      "command(bash)",
+      "command(sh)",
+      "command(systemctl --user)",
+      "command(journalctl --user)"
+    ],
+    "ask": [
+      "command(rm -rf)",
+      "command(git push --force)",
+      "command(git reset --hard)",
+      "command(sudo)"
+    ],
+    "deny": [
+      "command(tmux kill-server)",
+      "command(tmux kill-session)",
+      "command(systemctl stop user@)",
+      "command(systemctl --user stop graphical-session)"
+    ]
+  }
+}
