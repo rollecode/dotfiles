@@ -97,6 +97,7 @@ Adapted from Fabien Sanglard's agent.md, minus what the rules above already cove
 - Do not touch code unrelated to the change. Do not comment code you did not write or modify. Minimise changed lines
 - Always use braces, even on a one-line if
 - Use ASCII diagrams to explain whole systems
+- UI rule, no exceptions: an icon, avatar, checkbox, bullet or button beside text that has, or can wrap to, more than one line aligns to the FIRST line (`align-items: start`), never vertically centred on the block. Centre only text that is guaranteed to be one line
 - Fixing a bug: write the failing test first, watch it fail, then write the fix, watch it pass
 
 ## Task list discipline
