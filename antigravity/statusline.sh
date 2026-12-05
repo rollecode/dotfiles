@@ -1,6 +1,7 @@
 #!/bin/bash
 # Antigravity CLI (agy) status line matching Claude Code's layout and usage bars
-# Shows: user@host Plan · Model · effort · ctx% · XP · 5h/7d usage bars
+# Row 1: user@host Plan · email · Model · effort · ctx% · XP · 5h/7d usage bars
+# Row 2: active cycle_mode indicator (auto / accept-edits / plan), matching Claude Code
 
 input=$(cat)
 
@@ -10,6 +11,7 @@ EMAIL=$(printf '%s' "$input" | jq -r '.email // empty' 2>/dev/null)
 MODEL=$(printf '%s' "$input" | jq -r '.model.display_name // .model.id // "?"' 2>/dev/null)
 EFFORT=$(printf '%s' "$input" | jq -r '.model.effort // empty | ascii_downcase' 2>/dev/null)
 CTX_PCT=$(printf '%s' "$input" | jq -r '.context_window.used_percentage // 0' 2>/dev/null | awk '{printf "%.0f", $1}')
+CYCLE_MODE=$(printf '%s' "$input" | jq -r '.cycle_mode // empty | ascii_downcase' 2>/dev/null)
 
 # Strip trailing "(Low|Medium|High|Extra|XHigh|Max)" from display_name when effort
 # is rendered separately, avoiding "Gemini 4 Neon (Medium) · medium".
@@ -187,3 +189,12 @@ if [ -n "$FIVE_H" ] || [ -n "$WEEK" ] || [ -n "$FALLBACK_PCT" ]; then
 fi
 
 printf '%b\n' "$LINE"
+
+# Mode indicator on row 2, matching Claude Code's bottom mode bar
+MODE_LINE=""
+case "$CYCLE_MODE" in
+  auto)         MODE_LINE="${CYAN}\xE2\x8F\xB5\xE2\x8F\xB5 auto mode on${RESET} ${DIM}(shift+tab to cycle)${RESET}" ;;
+  accept-edits) MODE_LINE="${MAUVE}\xE2\x8F\xB5\xE2\x8F\xB5 accept edits on${RESET} ${DIM}(shift+tab to cycle)${RESET}" ;;
+  plan)         MODE_LINE="${GREEN}\xE2\x8F\xB8 plan mode on${RESET} ${DIM}(shift+tab to cycle)${RESET}" ;;
+esac
+[ -n "$MODE_LINE" ] && printf '%b\n' "$MODE_LINE"
