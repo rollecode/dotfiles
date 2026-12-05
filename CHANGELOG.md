@@ -2,6 +2,7 @@
 
 * Add DMS reboot and update count indicator
 * Add reboot reasons and updates to fastfetch greeting
+
 ### 2.83.4: 2026-11-29
 
 * Limit AI line to unprompted Linear issues
