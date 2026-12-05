@@ -94,6 +94,18 @@
       "key": "Uptime",
       "format": "{formatted:__W__}"
     },
+    {
+      "type": "command",
+      "key": "Reboot",
+      "text": "$HOME/Projects/dotfiles/bin/motd-status restart",
+      "format": "{result:__W__}"
+    },
+    {
+      "type": "command",
+      "key": "Updates",
+      "text": "$HOME/Projects/dotfiles/bin/motd-status updates",
+      "format": "{result:__W__}"
+    },
     "break",
     {
       "type": "colors",

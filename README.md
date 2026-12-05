@@ -451,7 +451,7 @@ A reboot is flagged when:
 * The loaded NVIDIA module is older than `nvidia-utils`
 * systemd, glibc, dbus, firmware or microcode were upgraded since boot
 
-The update count comes from the shell's own update daemon, refreshed after every pacman transaction. Add the widget to the bar from DMS settings, or put `{"id": "rebootIndicator", "enabled": true}` in a widget list in `~/.config/dms/settings.json`.
+The update count comes from the shell's own update daemon, refreshed after every pacman transaction. The fastfetch greeting shows the same two lines through `bin/motd-status`, and drops them when there is nothing to report. Add the widget to the bar from DMS settings, or put `{"id": "rebootIndicator", "enabled": true}` in a widget list in `~/.config/dms/settings.json`.
 
 ## Hyprland
 

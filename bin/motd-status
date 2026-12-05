@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# One-line status for the fastfetch greeting. Prints nothing when all is well,
+# which makes fastfetch drop the line.
+#   motd-status restart   why a reboot is needed
+#   motd-status updates   pending update count from the DMS update daemon
+
+set -uo pipefail
+
+ORANGE=$'\033[38;2;255;152;0m'
+RESET=$'\033[0m'
+DOTFILES=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+REASONS="$DOTFILES/dms/plugins/rebootIndicator/collect.sh"
+STATE="${XDG_CACHE_HOME:-$HOME/.cache}/dms/sysupdate.json"
+
+short() { printf '%s' "$1" | grep -oE '^[0-9.]+(-[0-9]+)?' || printf '%s' "$1"; }
+
+restart_line() {
+  [ "$(uname)" = Linux ] && [ -r "$REASONS" ] || return 0
+
+  local line="" part kind a b c
+  while IFS=$'\t' read -r kind a b c; do
+    case "$kind" in
+      K) part="kernel $(short "$a") → $(short "$b")" ;;
+      N) part="NVIDIA $a → $b" ;;
+      P) part="$a $b → $c" ;;
+      *) continue ;;
+    esac
+    line="${line:+$line, }$part"
+  done < <(sh "$REASONS")
+
+  [ -n "$line" ] && printf '%sneeded: %s%s\n' "$ORANGE" "$line" "$RESET"
+}
+
+updates_line() {
+  [ -r "$STATE" ] && command -v jq >/dev/null 2>&1 || return 0
+
+  jq -r '
+    (.packages // []) as $p
+    | ($p | length) as $n
+    | if $n == 0 then empty else
+        ([$p[] | select(.repo == "aur")] | length) as $aur
+        | ([$p[] | select(.repo == "flatpak")] | length) as $flat
+        | "\($n) pending"
+          + (if $aur > 0 then ", \($aur) AUR" else "" end)
+          + (if $flat > 0 then ", \($flat) Flatpak" else "" end)
+      end
+  ' "$STATE" 2>/dev/null
+}
+
+case "${1:-}" in
+  restart) restart_line ;;
+  updates) updates_line ;;
+  *) echo "usage: motd-status restart|updates" >&2; exit 2 ;;
+esac
