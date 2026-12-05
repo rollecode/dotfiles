@@ -197,4 +197,6 @@ case "$CYCLE_MODE" in
   accept-edits) MODE_LINE="${MAUVE}\xE2\x8F\xB5\xE2\x8F\xB5 accept edits on${RESET} ${DIM}(shift+tab to cycle)${RESET}" ;;
   plan)         MODE_LINE="${GREEN}\xE2\x8F\xB8 plan mode on${RESET} ${DIM}(shift+tab to cycle)${RESET}" ;;
 esac
-[ -n "$MODE_LINE" ] && printf '%b\n' "$MODE_LINE"
+if [ -n "$MODE_LINE" ]; then
+  printf '%b\n' "$MODE_LINE"
+fi
