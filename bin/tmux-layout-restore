@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Recreate the tmux sessions recorded by tmux-layout-save, detached, with
-claude or ssh running in them. With --windows, also put each one's foot window
+"""Recreate the tmux sessions recorded by tmux-layout-save, detached, every tab
+with its claude, agy or ssh running again. With --windows, also put each one's foot window
 back where it was on the canvas.
 
-claude resumes the conversation the tmux-session-id.sh hook last saw in that
-session. A session with nothing to resume is left out rather than recreated
-empty. Existing sessions are never touched.
+claude and agy resume the conversation they had open, claude under the same
+CLAUDE_CONFIG_DIR (cw, claudepersonal). A tab with nothing to resume is left
+out, and a session with no tabs left is not recreated empty. Existing sessions are never touched.
 """
 import json
 import os
@@ -16,8 +16,8 @@ import time
 
 STATE = os.path.expanduser("~/.local/state/tmux-restore/layout.json")
 CLAUDE_IDS = os.path.expanduser("~/.local/state/tmux-restore/claude")
-RELAUNCH = {"claude", "ssh"}
-RESUME_FLAGS = {"-r", "--resume"}
+RELAUNCH = {"claude", "agy", "ssh"}
+RESUME_FLAGS = {"-r", "--resume", "--conversation"}
 CONTINUE_FLAGS = {"-c", "--continue"}
 WINDOWS_FLAG = "--windows"
 
@@ -70,40 +70,89 @@ def window_id_for(session):
     return None
 
 
-def claude_argv(session, argv):
-    """Saved claude flags with --resume pointed at the session's conversation,
-    or None when no conversation is known (it would only open the picker)."""
-    try:
-        sid = open(os.path.join(CLAUDE_IDS, session)).read().strip()
-    except OSError:
-        sid = ""
-    if not sid:
-        return None
+def flag_value(argv, flags):
+    for i, arg in enumerate(argv):
+        if arg in flags and i + 1 < len(argv) and not argv[i + 1].startswith("-"):
+            return argv[i + 1]
+        if arg.split("=", 1)[0] in flags and "=" in arg:
+            return arg.split("=", 1)[1]
+    return ""
 
+
+def without_resume(argv):
     out, skip = [], False
     for i, arg in enumerate(argv):
         if skip:
             skip = False
             continue
-        if arg in CONTINUE_FLAGS:
+        flag = arg.split("=", 1)[0]
+        if flag in CONTINUE_FLAGS:
             continue
-        if arg in RESUME_FLAGS:
+        if flag in RESUME_FLAGS:
             nxt = argv[i + 1] if i + 1 < len(argv) else "-"
-            skip = not nxt.startswith("-")
+            skip = "=" not in arg and not nxt.startswith("-")
             continue
         out.append(arg)
-    return out + ["--resume", sid]
+    return out
 
 
-def launch_command(entry):
-    """The command to run in a recreated session, or None to leave it out."""
-    cmd = entry.get("cmd")
+def hook_id(session):
+    """Fallback for claude: the id the tmux-session-id.sh hook last saw."""
+    try:
+        return open(os.path.join(CLAUDE_IDS, session)).read().strip()
+    except OSError:
+        return ""
+
+
+def launch_command(session, tab, first_claude):
+    """The command to type into a recreated tab, or None to leave it out."""
+    cmd = tab.get("cmd")
     if cmd not in RELAUNCH:
         return None
-    argv = entry.get("argv") or [cmd]
-    if cmd == "claude":
-        argv = claude_argv(entry["session"], argv)
-    return shlex.join(argv) if argv else None
+    argv = tab.get("argv") or [cmd]
+    if cmd == "ssh":
+        return shlex.join(argv)
+
+    sid = (tab.get("resume")
+           or (hook_id(session) if cmd == "claude" and first_claude else "")
+           or flag_value(argv, RESUME_FLAGS))
+    if not sid:
+        return None                              # would only open the picker
+    argv = without_resume(argv)
+    argv += ["--resume", sid] if cmd == "claude" else ["--conversation=" + sid]
+    line = shlex.join(argv)
+    if tab.get("config_dir"):
+        line = "CLAUDE_CONFIG_DIR=%s %s" % (shlex.quote(tab["config_dir"]), line)
+    return line
+
+
+def tabs_of(entry):
+    """Snapshots from before tabs were saved hold one tab at the top level."""
+    return entry.get("tabs") or [dict(entry, window=1, name="")]
+
+
+def recreate(name, entry):
+    first_claude, runnable = True, []
+    for tab in sorted(tabs_of(entry), key=lambda t: t.get("window", 0)):
+        command = launch_command(name, tab, first_claude)
+        if tab.get("cmd") == "claude":
+            first_claude = False
+        if command:
+            runnable.append((tab, command))
+
+    for i, (tab, command) in enumerate(runnable):
+        new = (["tmux", "new-session", "-d", "-s", name] if i == 0
+               else ["tmux", "new-window", "-d", "-t", "=%s:" % name])
+        new += ["-P", "-F", "#{pane_id}", "-c", tab.get("cwd") or os.path.expanduser("~")]
+        if tab.get("name"):
+            new += ["-n", tab["name"]]
+        pane = subprocess.run(new, capture_output=True, text=True).stdout.strip()
+        if not pane:
+            print("  %s: could not create tab for %s" % (name, command))
+            continue
+        # Typed into the interactive shell so it gets the full login env.
+        subprocess.run(["tmux", "send-keys", "-t", pane, command, "Enter"])
+        print("  %s recreated: %s" % (name, command))
 
 
 def main():
@@ -115,16 +164,10 @@ def main():
 
     placed = payload.get("windows", [])
 
-    # Only sessions with something to run come back, never as empty shells.
+    # Only tabs with something to run come back, never as empty shells.
     for entry in placed + payload.get("detached", []):
-        name = entry["session"]
-        command = launch_command(entry)
-        if name in have or not command:
-            continue
-        subprocess.run(["tmux", "new-session", "-d", "-s", name, "-c", entry["cwd"]])
-        # Typed into the interactive shell so it gets the full login env.
-        subprocess.run(["tmux", "send-keys", "-t", "=%s:" % name, command, "Enter"])
-        print("  %s recreated: %s" % (name, command))
+        if entry["session"] not in have:
+            recreate(entry["session"], entry)
 
     # Windows only on request: the login restore opens none.
     if WINDOWS_FLAG not in sys.argv[1:]:

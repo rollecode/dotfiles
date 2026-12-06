@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Record every tmux session and, where one is on screen, the canvas geometry of
+"""Record every tmux session, each of its tabs with the program and
+conversation running there, and, where one is on screen, the canvas geometry of
 the foot window showing it. foot inherits tmux's title ("<session> · <cmd>"),
 which is the only link between a tmux session and its window.
 
@@ -21,27 +22,88 @@ def sh(*cmd):
         return ""
 
 
-def foreground_argv(pane_pid):
-    """The command line of the program the pane's shell is running, if any."""
+def foreground_pid(pane_pid):
     child = sh("pgrep", "-P", pane_pid).split()
-    if not child:
-        return []
+    return child[0] if child else ""
+
+
+def proc_argv(pid):
     try:
-        raw = open("/proc/%s/cmdline" % child[0], "rb").read()
+        raw = open("/proc/%s/cmdline" % pid, "rb").read()
     except OSError:
         return []
     return [a.decode(errors="replace") for a in raw.split(b"\0") if a]
 
 
+def config_dir(pid):
+    """CLAUDE_CONFIG_DIR the program runs with: set by cw and claudepersonal."""
+    try:
+        env = open("/proc/%s/environ" % pid, "rb").read().split(b"\0")
+    except OSError:
+        return ""
+    for kv in env:
+        if kv.startswith(b"CLAUDE_CONFIG_DIR="):
+            return kv.split(b"=", 1)[1].decode()
+    return ""
+
+
+def claude_conversation(pid, cfg):
+    """claude keeps its live conversation id in <config>/sessions/<pid>.json."""
+    path = os.path.join(cfg or os.path.expanduser("~/.claude"), "sessions", "%s.json" % pid)
+    try:
+        return json.load(open(path)).get("sessionId") or ""
+    except Exception:
+        return ""
+
+
+def agy_conversation(pid):
+    """agy holds presence/<conversation id>.lock open while it runs."""
+    try:
+        fds = os.listdir("/proc/%s/fd" % pid)
+    except OSError:
+        return ""
+    for fd in fds:
+        try:
+            target = os.readlink("/proc/%s/fd/%s" % (pid, fd))
+        except OSError:
+            continue
+        if "/antigravity-cli/presence/" in target and target.endswith(".lock"):
+            return os.path.basename(target)[:-len(".lock")]
+    return ""
+
+
+def pane_info(cmd, pane_pid):
+    pid = foreground_pid(pane_pid)
+    info = {"argv": proc_argv(pid) if pid else [], "config_dir": "", "resume": ""}
+    if not pid:
+        return info
+    if cmd == "claude":
+        info["config_dir"] = config_dir(pid)
+        info["resume"] = claude_conversation(pid, info["config_dir"])
+    elif cmd == "agy":
+        info["resume"] = agy_conversation(pid)
+    return info
+
+
 def tmux_sessions():
+    """Every window of every session, first pane each, in window order."""
     out = sh("tmux", "list-panes", "-a", "-F",
-             "#{session_name}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_pid}")
+             "#{session_name}\t#{window_index}\t#{window_name}\t#{automatic-rename}"
+             "\t#{pane_index}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_pid}")
     sessions = {}
+    seen = set()
     for line in out.strip().splitlines():
         parts = line.split("\t")
-        if len(parts) == 4 and parts[0] not in sessions:
-            sessions[parts[0]] = {"cwd": parts[1], "cmd": parts[2],
-                                  "argv": foreground_argv(parts[3])}
+        if len(parts) != 8:
+            continue
+        name, win, wname, auto, _pane, cwd, cmd, pid = parts
+        if (name, win) in seen:
+            continue
+        seen.add((name, win))
+        tab = {"window": int(win), "name": "" if auto == "1" else wname,
+               "cwd": cwd, "cmd": cmd}
+        tab.update(pane_info(cmd, pid))
+        sessions.setdefault(name, []).append(tab)
     return sessions
 
 
@@ -95,8 +157,7 @@ def main():
 
     payload = {"windows": [], "detached": []}
     for name, info in sorted(sessions.items()):
-        entry = {"session": name, "cwd": info["cwd"], "cmd": info["cmd"],
-                 "argv": info["argv"]}
+        entry = {"session": name, "tabs": info}
         if name in placed:
             entry.update(placed[name])
             payload["windows"].append(entry)

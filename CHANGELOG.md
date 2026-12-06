@@ -1,3 +1,7 @@
+### 2.86.0: 2026-12-06
+
+* Restore every tmux tab, agy and cw sessions after reboot
+
 ### 2.85.0: 2026-12-05
 
 * Add Antigravity CLI statusline with usage bars
