@@ -1,3 +1,7 @@
+### 2.86.1: 2026-12-07
+
+* Fix memory sticks filling 4 lines in fastfetch
+
 ### 2.86.0: 2026-12-06
 
 * Restore every tmux tab, agy and cw sessions after reboot
