@@ -1,3 +1,8 @@
+### 2.86.3: 2026-12-08
+
+* Change diagram rule to vertical mermaid
+* Add global rules for Antigravity
+
 ### 2.86.2: 2026-12-08
 
 * Add writing, modularity and public repo rules

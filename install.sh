@@ -1051,6 +1051,10 @@ setup_antigravity() {
     ln -sfn "$dotfiles_dir/antigravity/statusline.sh" "$agy_dir/statusline.sh"
     print_success "Antigravity statusline symlinked"
 
+    # Claude Code's global rules; Antigravity reads ~/.gemini/AGENTS.md in all workspaces
+    ln -sfn "$dotfiles_dir/claude-code/user-memory.md" "$HOME/.gemini/AGENTS.md"
+    print_success "Global AGENTS.md symlinked"
+
     if ! command_exists python3; then
         print_warning "python3 not found - configure statusLine in ~/.gemini/antigravity-cli/settings.json by hand"
         return
