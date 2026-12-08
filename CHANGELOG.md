@@ -1,3 +1,7 @@
+### 2.86.2: 2026-12-08
+
+* Add writing, modularity and public repo rules
+
 ### 2.86.1: 2026-12-07
 
 * Fix memory sticks filling 4 lines in fastfetch
