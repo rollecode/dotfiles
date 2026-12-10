@@ -1,3 +1,7 @@
+### 2.87.0: 2026-12-10
+
+* Add realm-bake.py static wallpaper baker
+
 ### 2.86.3: 2026-12-08
 
 * Change diagram rule to vertical mermaid
