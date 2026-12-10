@@ -4,7 +4,7 @@
 driftwm then streams the result as a tile background: it pans and zooms with
 the canvas, and the GPU stops re-running the shader on every redraw.
 
-Usage: realm-bake.py SHADER STARS OUT WIDTH HEIGHT [--time T]
+Usage: realm-bake.py SHADER STARS OUT WIDTH HEIGHT [--time T] [--span S]
 OUT ending in .tif becomes a pyramidal TIFF for type = "tile"; anything else
 is saved as a plain image.
 """
@@ -21,6 +21,8 @@ from OpenGL import GLES3 as gl
 from PIL import Image
 
 BLOCK = 4096
+FRAMES = 24
+SPAN = 60.0
 
 VERTEX = """
 attribute vec2 pos;
@@ -100,8 +102,9 @@ def quantize(block, rng):
   return (block * 255 + noise).round().clip(0, 255).astype(np.uint8)
 
 
-def bake(fragment, stars, width, height, time):
-  program = build_program(fragment, width, height, time)
+def bake(fragment, stars, width, height, times):
+  program = build_program(fragment, width, height, times[0])
+  time_uniform = gl.glGetUniformLocation(program, "u_time")
   stars = np.asarray(stars, np.float32) / 255
   out = np.empty((height, width, 3), dtype=np.uint8)
   rng = np.random.default_rng(0)
@@ -109,7 +112,12 @@ def bake(fragment, stars, width, height, time):
   for y in range(0, height, BLOCK):
     for x in range(0, width, BLOCK):
       w, h = min(BLOCK, width - x), min(BLOCK, height - y)
-      realm = render_block(program, width, height, x, y, w, h)
+      # Mean of nearby moments: a single frozen frame shows the warp's thin
+      # parallel ripples as stripes; in motion they read as flowing fog.
+      realm = 0
+      for time in times:
+        gl.glUniform1f(time_uniform, time)
+        realm = realm + render_block(program, width, height, x, y, w, h) / len(times)
       ys = np.arange(y, y + h) % stars.shape[0]
       xs = np.arange(x, x + w) % stars.shape[1]
       base = stars[ys][:, xs]
@@ -149,6 +157,7 @@ def main():
   parser.add_argument("width", type=int)
   parser.add_argument("height", type=int)
   parser.add_argument("--time", type=float, default=0.0)
+  parser.add_argument("--span", type=float, default=SPAN, help="seconds of motion averaged into the still")
   args = parser.parse_args()
 
   egl_context()
@@ -158,7 +167,8 @@ def main():
   if not args.out.endswith(".tif"):
     # A fixed wallpaper gets one stretched copy; tiling it leaves seams.
     stars = cover(stars, args.width, args.height)
-  save(bake(fragment, stars, args.width, args.height, args.time), args.out)
+  times = np.linspace(args.time - args.span / 2, args.time + args.span / 2, FRAMES if args.span else 1)
+  save(bake(fragment, stars, args.width, args.height, times), args.out)
   print(args.out)
 
 
