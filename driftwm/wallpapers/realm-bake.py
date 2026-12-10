@@ -16,11 +16,13 @@ import tempfile
 os.environ.setdefault("PYOPENGL_PLATFORM", "egl")
 
 import numpy as np
+from scipy.ndimage import gaussian_filter
 from OpenGL import EGL
 from OpenGL import GLES3 as gl
 from PIL import Image
 
 BLOCK = 4096
+STARS_BLUR = 4
 FRAMES = 24
 SPAN = 60.0
 
@@ -114,7 +116,8 @@ def quantize(block, rng):
 def bake(fragment, stars, width, height, times):
   program = build_program(fragment, width, height, float(np.mean(times)))
   time_uniform = gl.glGetUniformLocation(program, "u_time")
-  stars = np.asarray(stars, np.float32) / 255
+  # Soften the photo's grain and speckle: under near-black fog it reads as noise.
+  stars = gaussian_filter(np.asarray(stars, np.float32) / 255, (STARS_BLUR, STARS_BLUR, 0), mode="wrap")
   out = np.empty((height, width, 3), dtype=np.uint8)
   rng = np.random.default_rng(0)
 
