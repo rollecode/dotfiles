@@ -423,7 +423,10 @@ void main() {
     // and faint: dense bright veins read as snakes at far zoom-out.
     vec2 fp = (screenPx + u_camera * 0.5) / 900.0 + vec2(DRIFT_T * 0.009, -DRIFT_T * 0.006);
     float fil = pow(ridge(fp * 2.2), 9.0);
+    // Still veins read as scratches: they are for the moving shader only.
+#ifndef BAKED
     col += vec3(0.36, 0.42, 0.85) * fil * pow(max(f2, 0.0), 1.4) * 0.55 * near;
+#endif
 
 
     // Sparse near wisps, thin veil only.
