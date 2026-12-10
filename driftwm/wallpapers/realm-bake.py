@@ -145,7 +145,7 @@ def main():
 
   egl_context()
   with open(os.path.expanduser(args.shader)) as f:
-    fragment = f.read()
+    fragment = "#define BAKED\n" + f.read()
   stars = Image.open(args.stars).convert("RGB")
   save(bake(fragment, stars, args.width, args.height, args.time), args.out)
   print(args.out)

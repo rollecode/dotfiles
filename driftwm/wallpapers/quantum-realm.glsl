@@ -441,8 +441,10 @@ void main() {
     float dim = max(col.r, max(col.g, col.b));
     col += vec3(0.040, 0.034, 0.085) * (1.0 - smoothstep(0.02, 0.20, dim));
 
-    // Anti-banding dither.
+    // Anti-banding dither. realm-bake.py dithers smoothly itself.
+#ifndef BAKED
     col += (hash(screenPx * 0.7231) - 0.5) * 0.008;
+#endif
 
     // No see-through windows: the far fog plane's features are 4000+ px, so
     // any thresholded gap opens as a screen-sized hole of bare starmap.
