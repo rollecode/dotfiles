@@ -141,7 +141,7 @@ animate_paused = false
 # Screenshots: Print = crop select (clipboard AND file), Shift+Print =
 # full screen to file, Ctrl+Print = focused window to clipboard.
 # Files land in ~/Pictures/Screenshots with a timestamp.
-"Print" = "spawn g=$(slurp -d) || exit 0; mkdir -p $HOME/Pictures/Screenshots; f=$HOME/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png; grim -g \"$g\" \"$f\" && wl-copy < \"$f\""
+"Print" = "spawn g=$(slurp -d -b 000000aa) || exit 0; mkdir -p $HOME/Pictures/Screenshots; f=$HOME/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png; { timeout 3 grim -g \"$g\" \"$f\" || driftwm msg screenshot region --from-screen --scale 1.3333333 \"$g\" -o \"$f\"; } && wl-copy < \"$f\""
 "shift+Print" = "spawn mkdir -p $HOME/Pictures/Screenshots; grim $HOME/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png"
 "ctrl+Print" = "spawn driftwm msg screenshot window -o - | wl-copy"
 # GIF recording like on Hyprland (wf-recorder based).
