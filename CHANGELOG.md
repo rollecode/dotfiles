@@ -1,3 +1,7 @@
+### 2.88.6: 2026-12-11
+
+* Change file manager to COSMIC Files
+
 ### 2.88.5: 2026-12-11
 
 * Fix Nautilus quitting between uses

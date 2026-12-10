@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.freedesktop.FileManager1
+# COSMIC Files has no FileManager1; failing here makes callers open the folder with the default app.
+Exec=/bin/false
