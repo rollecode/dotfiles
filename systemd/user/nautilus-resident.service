@@ -1,0 +1,16 @@
+[Unit]
+Description=Keep Nautilus running so opening files never waits on a cold start
+PartOf=graphical-session.target
+After=graphical-session.target dms-driftwm.service
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=dbus
+BusName=org.gnome.Nautilus
+ExecStart=/usr/bin/nautilus --gapplication-service
+# Nautilus quits soon after its last window closes; bring it straight back.
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
