@@ -95,10 +95,19 @@ def render_block(program, width, height, x, y, w, h):
   return pixels
 
 
+def blue_noise(rng, shape):
+  # Laplacian of white noise keeps only pixel-scale grain; ranking makes it uniform again.
+  white = rng.random(shape, np.float32)
+  high = 4 * white - sum(np.roll(white, s, a) for a in (0, 1) for s in (1, -1))
+  rank = np.empty(high.size, np.float32)
+  rank[np.argsort(high, axis=None)] = (np.arange(high.size, dtype=np.float32) + 0.5) / high.size
+  return rank.reshape(shape)
+
+
 def quantize(block, rng):
   # Triangular dither below one 8-bit step: dark fog gradients otherwise
-  # show as contour bands.
-  noise = rng.random(block.shape, np.float32) - rng.random(block.shape, np.float32)
+  # show as contour bands. Blue noise, since white noise clumps into streaks.
+  noise = blue_noise(rng, block.shape) - blue_noise(rng, block.shape)
   return (block * 255 + noise).round().clip(0, 255).astype(np.uint8)
 
 
