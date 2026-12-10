@@ -1,4 +1,4 @@
-### 2.87.2: 2026-12-10
+### 2.88.0: 2026-12-11
 
 * Change default foot window size
 * Change screenshot overlay to dark
