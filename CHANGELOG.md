@@ -1,3 +1,7 @@
+### 2.88.2: 2026-12-11
+
+* Add wallpaper images to repo
+
 ### 2.88.1: 2026-12-11
 
 * Smooth star layer in realm wallpaper
