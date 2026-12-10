@@ -1,0 +1,14 @@
+[Unit]
+Description=Pause night mode while a window is fullscreen
+PartOf=graphical-session.target
+After=graphical-session.target dms-driftwm.service
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=simple
+ExecStart=%h/Projects/dotfiles/bin/fullscreen-night
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

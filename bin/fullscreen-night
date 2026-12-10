@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Pause DMS night mode while any driftwm window is fullscreen."""
+import json
+import subprocess
+import sys
+
+
+def night(command):
+  return subprocess.run(["dms", "ipc", "call", "night", command], capture_output=True, text=True).stdout
+
+
+def main():
+  stream = subprocess.Popen(["driftwm", "msg", "--json", "subscribe"], stdout=subprocess.PIPE, text=True)
+  fullscreen = False
+  paused = False
+
+  for line in stream.stdout:
+    try:
+      now = bool(json.loads(line)["State"]["fullscreen"])
+    except (ValueError, KeyError):
+      continue
+
+    if now == fullscreen:
+      continue
+    fullscreen = now
+
+    if fullscreen and night("status").startswith("Night mode: enabled"):
+      night("disable")
+      paused = True
+    elif not fullscreen and paused:
+      night("enable")
+      paused = False
+
+  # driftwm went away: put night mode back before systemd restarts us.
+  if paused:
+    night("enable")
+  sys.exit(1)
+
+
+if __name__ == "__main__":
+  main()

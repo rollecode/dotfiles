@@ -5,6 +5,7 @@
 * Fix screenshots hanging on a stalled output
 * Remove update count from reboot indicator
 * Fix motion streaks in baked realm wallpaper
+* Pause night mode during fullscreen apps
 
 ### 2.87.1: 2026-12-10
 
