@@ -17,7 +17,7 @@ os.environ.setdefault("PYOPENGL_PLATFORM", "egl")
 
 import numpy as np
 from OpenGL import EGL
-from OpenGL import GLES2 as gl
+from OpenGL import GLES3 as gl
 from PIL import Image
 
 BLOCK = 4096
@@ -39,10 +39,10 @@ def egl_context():
   EGL.eglInitialize(display, None, None)
   config = EGL.EGLConfig()
   count = EGL.EGLint()
-  EGL.eglChooseConfig(display, [EGL.EGL_RENDERABLE_TYPE, EGL.EGL_OPENGL_ES2_BIT, EGL.EGL_NONE], config, 1, count)
+  EGL.eglChooseConfig(display, [EGL.EGL_RENDERABLE_TYPE, EGL.EGL_OPENGL_ES3_BIT, EGL.EGL_NONE], config, 1, count)
   EGL.eglBindAPI(EGL.EGL_OPENGL_ES_API)
   context = EGL.eglCreateContext(display, config, EGL.EGL_NO_CONTEXT,
-                                 [EGL.EGL_CONTEXT_CLIENT_VERSION, 2, EGL.EGL_NONE])
+                                 [EGL.EGL_CONTEXT_CLIENT_VERSION, 3, EGL.EGL_NONE])
   # Surfaceless: everything renders into a framebuffer object.
   EGL.eglMakeCurrent(display, EGL.EGL_NO_SURFACE, EGL.EGL_NO_SURFACE, context)
 
@@ -72,7 +72,8 @@ def build_program(fragment, width, height, time):
 
   texture = gl.glGenTextures(1)
   gl.glBindTexture(gl.GL_TEXTURE_2D, texture)
-  gl.glTexImage2D(gl.GL_TEXTURE_2D, 0, gl.GL_RGBA, BLOCK, BLOCK, 0, gl.GL_RGBA, gl.GL_UNSIGNED_BYTE, None)
+  # Float target: 8-bit output bands the dark fog gradients.
+  gl.glTexImage2D(gl.GL_TEXTURE_2D, 0, gl.GL_RGBA32F, BLOCK, BLOCK, 0, gl.GL_RGBA, gl.GL_FLOAT, None)
   gl.glBindFramebuffer(gl.GL_FRAMEBUFFER, gl.glGenFramebuffers(1))
   gl.glFramebufferTexture2D(gl.GL_FRAMEBUFFER, gl.GL_COLOR_ATTACHMENT0, gl.GL_TEXTURE_2D, texture, 0)
 
@@ -87,26 +88,34 @@ def render_block(program, width, height, x, y, w, h):
   gl.glUniform2f(gl.glGetUniformLocation(program, "u_v1"), (x + w) / width, (y + h) / height)
   gl.glViewport(0, 0, w, h)
   gl.glDrawArrays(gl.GL_TRIANGLE_STRIP, 0, 4)
-  pixels = np.empty((h, w, 4), dtype=np.uint8)
-  gl.glReadPixels(0, 0, w, h, gl.GL_RGBA, gl.GL_UNSIGNED_BYTE, pixels)
+  pixels = np.empty((h, w, 4), dtype=np.float32)
+  gl.glReadPixels(0, 0, w, h, gl.GL_RGBA, gl.GL_FLOAT, pixels)
   return pixels
+
+
+def quantize(block, rng):
+  # Triangular dither below one 8-bit step: dark fog gradients otherwise
+  # show as contour bands.
+  noise = rng.random(block.shape, np.float32) - rng.random(block.shape, np.float32)
+  return (block * 255 + noise).round().clip(0, 255).astype(np.uint8)
 
 
 def bake(fragment, stars, width, height, time):
   program = build_program(fragment, width, height, time)
   stars = np.asarray(stars, np.float32) / 255
   out = np.empty((height, width, 3), dtype=np.uint8)
+  rng = np.random.default_rng(0)
 
   for y in range(0, height, BLOCK):
     for x in range(0, width, BLOCK):
       w, h = min(BLOCK, width - x), min(BLOCK, height - y)
-      realm = render_block(program, width, height, x, y, w, h).astype(np.float32) / 255
+      realm = render_block(program, width, height, x, y, w, h)
       ys = np.arange(y, y + h) % stars.shape[0]
       xs = np.arange(x, x + w) % stars.shape[1]
       base = stars[ys][:, xs]
       # The shader writes premultiplied colour, the way driftwm blends it over swaybg.
       block = realm[..., :3] + base * (1 - realm[..., 3:4])
-      out[y:y + h, x:x + w] = (block.clip(0, 1) * 255).round().astype(np.uint8)
+      out[y:y + h, x:x + w] = quantize(block, rng)
   return out
 
 
