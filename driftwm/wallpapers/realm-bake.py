@@ -119,6 +119,14 @@ def bake(fragment, stars, width, height, time):
   return out
 
 
+def cover(image, width, height):
+  scale = max(width / image.width, height / image.height)
+  resized = image.resize((round(image.width * scale), round(image.height * scale)), Image.LANCZOS)
+  left = (resized.width - width) // 2
+  top = (resized.height - height) // 2
+  return resized.crop((left, top, left + width, top + height))
+
+
 def save(pixels, path):
   if not path.endswith(".tif"):
     Image.fromarray(pixels).save(path)
@@ -147,6 +155,9 @@ def main():
   with open(os.path.expanduser(args.shader)) as f:
     fragment = "#define BAKED\n" + f.read()
   stars = Image.open(args.stars).convert("RGB")
+  if not args.out.endswith(".tif"):
+    # A fixed wallpaper gets one stretched copy; tiling it leaves seams.
+    stars = cover(stars, args.width, args.height)
   save(bake(fragment, stars, args.width, args.height, args.time), args.out)
   print(args.out)
 
