@@ -1,7 +1,7 @@
 {
   "id": "rebootIndicator",
   "name": "Reboot Indicator",
-  "description": "Shows when a reboot is needed and why, plus the pending update count",
+  "description": "Shows when a reboot is needed and why",
   "version": "1.0.0",
   "author": "Rolle Laukkarinen",
   "icon": "restart_alt",
