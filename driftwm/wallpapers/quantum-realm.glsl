@@ -13,6 +13,14 @@ uniform vec2 u_camera;
 uniform float u_time;
 uniform float u_zoom;
 
+#ifdef BAKED
+// realm-bake.py averages frames over time; moving layers would smear into streaks.
+uniform float u_still;
+#define DRIFT_T u_still
+#else
+#define DRIFT_T t
+#endif
+
 const vec3 BASE = vec3(0.010, 0.009, 0.026);   // deep near-black
 
 vec3 palette(float h) {
@@ -88,7 +96,7 @@ float ridge(vec2 p) {
 // Evolving fog stratum: the warp vectors move through time, so cloud
 // shapes continuously reform.
 float stratum(vec2 screenPx, float par, float scale, vec2 drift, float t) {
-    vec2 p = (screenPx + u_camera * par) * scale + drift * t;
+    vec2 p = (screenPx + u_camera * par) * scale + drift * DRIFT_T;
     vec2 q = vec2(fbm2(p + vec2(0.0,  t * 0.011)),
                   fbm2(p + vec2(5.2, 1.3) - vec2(t * 0.008, 0.0)));
     vec2 r = vec2(fbm2(p + 3.0 * q + vec2(1.7, 9.2) + vec2(t * 0.013, -t * 0.006)),
@@ -98,7 +106,7 @@ float stratum(vec2 screenPx, float par, float scale, vec2 drift, float t) {
 
 // Cheaper stratum: single warp, for far/near planes.
 float stratumLite(vec2 screenPx, float par, float scale, vec2 drift, float t) {
-    vec2 p = (screenPx + u_camera * par) * scale + drift * t;
+    vec2 p = (screenPx + u_camera * par) * scale + drift * DRIFT_T;
     vec2 q = vec2(fbm2(p + vec2(0.0, t * 0.010)),
                   fbm2(p + vec2(5.2, 1.3) - vec2(t * 0.007, 0.0)));
     return fbm(p + 2.2 * q);
@@ -118,7 +126,7 @@ void main() {
         f2 = stratum(screenPx, 0.55, 1.0 / 1400.0, vec2(-0.014, 0.016), t);
     if (far > 0.0)
         f2 = mix(f2, stratumLite(screenPx, 0.55, 1.0 / 11000.0, vec2(-0.014, 0.016), t), far);
-    float f3 = fbm((screenPx + u_camera) / 450.0 + vec2(0.009, -0.022) * t);
+    float f3 = fbm((screenPx + u_camera) / 450.0 + vec2(0.009, -0.022) * DRIFT_T);
     float fog = f2;
     float near = 1.0 - far;
 
@@ -159,7 +167,7 @@ void main() {
     float region = regionAt(macro);
 
     // Colored fog body: hue regions migrate slowly.
-    float hueF = noise((screenPx + u_camera * 0.45) / 2600.0 + vec2(3.7, 8.1) + t * 0.006);
+    float hueF = noise((screenPx + u_camera * 0.45) / 2600.0 + vec2(3.7, 8.1) + DRIFT_T * 0.006);
     // Dense nebulae lean pink, voids deep blue.
     hueF = clamp(hueF * 0.55 + region * 0.60 - 0.05, 0.0, 1.0);
     // Broad dark lanes from the far plane, so the mid fog stops reading as
@@ -413,7 +421,7 @@ void main() {
 
     // Energy filaments: thin luminous veins inside the mid fog. Kept sparse
     // and faint: dense bright veins read as snakes at far zoom-out.
-    vec2 fp = (screenPx + u_camera * 0.5) / 900.0 + vec2(t * 0.009, -t * 0.006);
+    vec2 fp = (screenPx + u_camera * 0.5) / 900.0 + vec2(DRIFT_T * 0.009, -DRIFT_T * 0.006);
     float fil = pow(ridge(fp * 2.2), 9.0);
     col += vec3(0.36, 0.42, 0.85) * fil * pow(max(f2, 0.0), 1.4) * 0.55 * near;
 

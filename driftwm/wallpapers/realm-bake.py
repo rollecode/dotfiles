@@ -69,7 +69,7 @@ def build_program(fragment, width, height, time):
   # Camera 0 puts every parallax layer at absolute canvas coordinates.
   for name, value in {"size": (width, height), "u_camera": (0.0, 0.0)}.items():
     gl.glUniform2f(gl.glGetUniformLocation(program, name), *value)
-  for name, value in {"u_time": time, "u_zoom": 1.0}.items():
+  for name, value in {"u_time": time, "u_still": time, "u_zoom": 1.0}.items():
     gl.glUniform1f(gl.glGetUniformLocation(program, name), value)
 
   texture = gl.glGenTextures(1)
@@ -103,7 +103,7 @@ def quantize(block, rng):
 
 
 def bake(fragment, stars, width, height, times):
-  program = build_program(fragment, width, height, times[0])
+  program = build_program(fragment, width, height, float(np.mean(times)))
   time_uniform = gl.glGetUniformLocation(program, "u_time")
   stars = np.asarray(stars, np.float32) / 255
   out = np.empty((height, width, 3), dtype=np.uint8)
