@@ -103,8 +103,8 @@ animate_blur_fps = 20
 # through. Uniform all-sky texture so the tiling repeat is invisible.
 # Alternate fixed wallpaper (moon in clouds) lives in wallpapers/fixed/,
 # switch with wallset.sh; regrade variants via starmap-regrade.sh.
-type = "shader"
-path = "~/.config/driftwm/wallpapers/quantum-realm.glsl"
+type = "wallpaper"
+path = "~/Pictures/Wallpapers/fixed/quantum-realm-baked.png"  # realm-bake.py: live shader cost 170 W at 5K2K
 transparent_shader = true
 cache_budget_mb = 512
 # Realm frame cap (our animate_fps patch, timer-driven ticks): the realm
