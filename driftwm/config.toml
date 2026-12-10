@@ -273,6 +273,11 @@ decoration = "minimal"
 app_id = "lobby"
 decoration = "minimal"
 
+# Atlas file manager: draws its own title bar
+[[window_rules]]
+app_id = "atlas"
+decoration = "minimal"
+
 # Beeper: pinned to the screen like Halloy, geometry from the live window 25.10.2026.
 [[window_rules]]
 app_id = "Beeper"
