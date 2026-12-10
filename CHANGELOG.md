@@ -1,3 +1,8 @@
+### 2.88.4: 2026-12-11
+
+* Scale lock screen for 5K2K display
+* Keep Nautilus running to avoid hangs
+
 ### 2.88.3: 2026-12-11
 
 * Link large wallpaper sources in README
