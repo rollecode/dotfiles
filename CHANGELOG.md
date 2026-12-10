@@ -4,6 +4,7 @@
 * Change screenshot overlay to dark
 * Fix screenshots hanging on a stalled output
 * Remove update count from reboot indicator
+* Fix motion streaks in baked realm wallpaper
 
 ### 2.87.1: 2026-12-10
 
