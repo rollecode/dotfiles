@@ -1,3 +1,12 @@
+### 2.87.1: 2026-12-10
+
+* Add canvas TIFF output to realm bake
+* Fix banding and grid in realm bake
+* Fix star seams in fixed realm wallpaper
+* Fix frozen ripple stripes in realm bake
+* Change driftwm background to baked realm
+* Fix blurry foot text under fractional scale
+
 ### 2.87.0: 2026-12-10
 
 * Add realm-bake.py static wallpaper baker
