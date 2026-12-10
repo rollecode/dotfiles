@@ -1,3 +1,7 @@
+### 2.88.1: 2026-12-11
+
+* Smooth star layer in realm wallpaper
+
 ### 2.88.0: 2026-12-11
 
 * Change default foot window size
