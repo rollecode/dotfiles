@@ -1,3 +1,10 @@
+### 2.87.2: 2026-12-10
+
+* Change default foot window size
+* Change screenshot overlay to dark
+* Fix screenshots hanging on a stalled output
+* Remove update count from reboot indicator
+
 ### 2.87.1: 2026-12-10
 
 * Add canvas TIFF output to realm bake
