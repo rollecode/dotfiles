@@ -1,6 +1,6 @@
 # Rolle's dotfiles
 
-![Version](https://img.shields.io/badge/version-2.88.2-purple.svg?style=for-the-badge) ![bash](https://img.shields.io/badge/bash-%23121011.svg?style=for-the-badge&color=%23222222&logo=gnu-bash&logoColor=white) ![linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black) ![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white) ![Lua](https://img.shields.io/badge/Lua-2C2D72?style=for-the-badge&logo=lua&logoColor=white) ![Neovim](https://img.shields.io/badge/Neovim-0.10+-57A143?style=for-the-badge&logo=neovim&logoColor=white) ![WezTerm](https://img.shields.io/badge/WezTerm-4E49EE?style=for-the-badge&logo=wezterm&logoColor=white)
+![Version](https://img.shields.io/badge/version-2.88.3-purple.svg?style=for-the-badge) ![bash](https://img.shields.io/badge/bash-%23121011.svg?style=for-the-badge&color=%23222222&logo=gnu-bash&logoColor=white) ![linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black) ![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white) ![Lua](https://img.shields.io/badge/Lua-2C2D72?style=for-the-badge&logo=lua&logoColor=white) ![Neovim](https://img.shields.io/badge/Neovim-0.10+-57A143?style=for-the-badge&logo=neovim&logoColor=white) ![WezTerm](https://img.shields.io/badge/WezTerm-4E49EE?style=for-the-badge&logo=wezterm&logoColor=white)
   
 Cross-platform configuration files for Neovim and WezTerm with OS-specific settings.
 
@@ -234,6 +234,20 @@ ln -sf ~/Projects/dotfiles/claude-code/statusline.sh ~/.claude/statusline.sh
 
 # Add hooks and statusLine to ~/.claude/settings.json (see above)
 ```
+
+## Wallpapers
+
+`driftwm/wallpapers/` holds the shaders, the bake script and the images under `images/`. The realm wallpaper is baked with:
+
+```sh
+python3 driftwm/wallpapers/realm-bake.py driftwm/wallpapers/quantum-realm.glsl driftwm/wallpapers/images/quantum-stars-bg.png quantum-realm-baked.png 5120 2160
+```
+
+Source files over GitHub's 100 MB limit are in a [public folder](https://cloud.rolle.wtf/s/2RNspq8i2m6QBRt):
+
+* `starmap_2020_16k_gal.exr`, the 16K galaxy starmap
+* `starmap_2020_16k_gal_purple.tif`, `_pyr.tif`, `_vivid.tif` and `starmap_purple_whisper.tif`, graded versions of it
+* `quantum-realm-baked_pyr.tif` and `reddit-moon-clouds_x2_pyr.tif`, pyramid TIFFs for the canvas wallpaper
 
 ## Linters
 

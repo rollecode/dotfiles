@@ -1,3 +1,7 @@
+### 2.88.3: 2026-12-11
+
+* Link large wallpaper sources in README
+
 ### 2.88.2: 2026-12-11
 
 * Add wallpaper images to repo
