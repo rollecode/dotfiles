@@ -1,3 +1,7 @@
+### 2.88.5: 2026-12-11
+
+* Fix Nautilus quitting between uses
+
 ### 2.88.4: 2026-12-11
 
 * Scale lock screen for 5K2K display
