@@ -1,3 +1,7 @@
+### 2.88.10: 2026-12-11
+
+* Remove Hyprland config, keep hyprlock
+
 ### 2.88.9: 2026-12-11
 
 * Fix screen sharing falling back to COSMIC

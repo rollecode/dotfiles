@@ -1,4 +1,3 @@
-hypr/dms/windowrules.conf
 nvim/lua/secrets.lua
 wezterm/secrets.lua
 fish/secrets.fish
@@ -14,8 +13,4 @@ Thumbs.db
 *.swp
 *.swo
 *~
-hypr/scripts/connect-irc.sh
-hypr/scripts/launch-ssh-tmux.sh
-hypr/scripts/restore-layout.sh
-hypr/layout-workspace*.json
 __pycache__/
