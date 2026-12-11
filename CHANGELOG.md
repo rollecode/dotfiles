@@ -1,3 +1,7 @@
+### 2.88.14: 2026-12-12
+
+* Rename fastfetch `Physical Memory` to `Memory`
+
 ### 2.88.13: 2026-12-11
 
 * Add blurred `lockscreen-blur.png` for DMS lock
