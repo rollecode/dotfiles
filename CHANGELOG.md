@@ -1,3 +1,7 @@
+### 2.88.9: 2026-12-11
+
+* Fix screen sharing falling back to COSMIC
+
 ### 2.88.8: 2026-12-11
 
 * Remove COSMIC portal from screen sharing
