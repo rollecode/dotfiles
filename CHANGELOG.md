@@ -1,3 +1,7 @@
+### 2.88.13: 2026-12-11
+
+* Add blurred `lockscreen-blur.png` for DMS lock
+
 ### 2.88.12: 2026-12-11
 
 * Switch lock bind to DMS and keep `lockscreen-bg.png` static
