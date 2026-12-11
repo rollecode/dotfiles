@@ -1,3 +1,7 @@
+### 2.88.8: 2026-12-11
+
+* Remove COSMIC portal from screen sharing
+
 ### 2.88.7: 2026-12-11
 
 * Show physical memory on 1 line on phone
