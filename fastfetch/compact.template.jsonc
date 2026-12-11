@@ -75,9 +75,10 @@
       "format": "{used:__W__}"
     },
     {
-      "type": "physicalmemory",
+      "type": "command",
       "key": "Physical Memory",
-      "format": "{size:__W__}"
+      "text": "fastfetch -s physicalmemory --format json | jq -r '.[0].result as $m | ($m|map(.size)|add/1073741824|tostring) + \" GiB \" + $m[0].type + \"-\" + ($m[0].runningSpeed|tostring)'",
+      "format": "{result:__W__}"
     },
     {
       "type": "sound",

@@ -1,3 +1,7 @@
+### 2.88.7: 2026-12-11
+
+* Show physical memory on 1 line on phone
+
 ### 2.88.6: 2026-12-11
 
 * Change file manager to COSMIC Files
