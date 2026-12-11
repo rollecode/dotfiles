@@ -1,3 +1,7 @@
+### 2.88.11: 2026-12-11
+
+* Restore Hyprland config and scripts
+
 ### 2.88.10: 2026-12-11
 
 * Remove Hyprland config, keep hyprlock
