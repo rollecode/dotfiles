@@ -1,3 +1,7 @@
+### 2.88.12: 2026-12-11
+
+* Switch lock bind to DMS and keep `lockscreen-bg.png` static
+
 ### 2.88.11: 2026-12-11
 
 * Restore Hyprland config and scripts

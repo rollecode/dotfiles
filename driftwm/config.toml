@@ -18,7 +18,6 @@ autostart = [
   # dies with the login password and every login asks for a new keyring.
   "gnome-keyring-daemon --start --components=secrets,pkcs11",
   "swaybg -i /home/rolle/Pictures/Wallpapers/quantum-stars-bg.png -m fill",
-  "sleep 15; exec /home/rolle/Projects/dotfiles/driftwm/wallpapers/lockbg-refresh.sh",
   # Signal, Discord and Element start hidden in the tray. Staggered so the login isn't
   # a thundering herd; the last step parks the camera back home.
   "sleep 9; exec signal-desktop --start-in-tray",
@@ -130,7 +129,7 @@ animate_paused = false
 "mod+shift+c" = "center-window"                            # center-window relocated
 "mod+k" = "spawn dms ipc call spotlight toggle"            # DMS launcher
 "ctrl+space" = "spawn dms ipc call spotlight toggle"       # DMS launcher, second bind
-"mod+l" = "spawn /home/rolle/Projects/dotfiles/driftwm/wallpapers/lock-with-capture.sh"  # hyprlock over a grim capture of the current screen (its screenshot mode grabs black on driftwm)
+"mod+l" = "spawn dms ipc call lock lock"                   # DMS lock screen
 "mod+n" = "spawn dms ipc call notifications open"
 "mod+g" = "spawn /home/rolle/.local/bin/game-refocus"  # re-glue X focus to Proton game (satellite focus bug workaround)
 "mod+shift+r" = "spawn touch /home/rolle/.config/driftwm/config.toml"  # reload config + shader
