@@ -1,0 +1,17 @@
+# NVIDIA modules are baked into the initramfs for early KMS; rebuild it when they change.
+[Trigger]
+Operation=Install
+Operation=Upgrade
+Operation=Remove
+Type=Package
+Target=nvidia-open
+Target=linux-cachyos-bore-nvidia-open
+Target=linux
+Target=linux-cachyos-bore
+
+[Action]
+Description=Rebuild initramfs for NVIDIA early KMS
+Depends=mkinitcpio
+When=PostTransaction
+NeedsTargets
+Exec=/bin/sh -c 'while read -r trg; do case $trg in linux*) exit 0; esac; done; /usr/bin/mkinitcpio -P'

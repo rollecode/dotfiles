@@ -1,6 +1,7 @@
 ### 2.88.14: 2026-12-12
 
 * Rename fastfetch `Physical Memory` to `Memory`
+* Add native 5120x2160 boot resolution
 
 ### 2.88.13: 2026-12-11
 

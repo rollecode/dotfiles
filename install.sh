@@ -471,7 +471,37 @@ setup_configs() {
         setup_dms_plugins
         setup_nextdns_watchdog
         setup_missing_libs_fixer
+        setup_boot_resolution
     fi
+}
+
+# Draw rEFInd, GRUB and the boot console at the monitor's native size
+setup_boot_resolution() {
+    local dotfiles_dir="$HOME/Projects/dotfiles"
+    local refind_conf="/boot/efi/EFI/refind/refind.conf"
+    local nvidia_modules="MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)"
+
+    if ! pacman -Q nvidia-utils >/dev/null 2>&1; then
+        return 0
+    fi
+
+    if sudo test -f "$refind_conf"; then
+        sudo sed -i 's/^resolution .*/resolution max/' "$refind_conf"
+    fi
+
+    if ! grep -q '^GRUB_GFXMODE=5120x2160,auto$' /etc/default/grub; then
+        sudo sed -i 's/^GRUB_GFXMODE=.*/GRUB_GFXMODE=5120x2160,auto/' /etc/default/grub
+        sudo grub-mkconfig -o /boot/grub/grub.cfg
+    fi
+
+    # NVIDIA in the initramfs takes the console over before the first [OK] line
+    sudo install -Dm644 "$dotfiles_dir/pacman/hooks/nvidia-initramfs.hook" /etc/pacman.d/hooks/nvidia-initramfs.hook
+    if ! grep -qxF "$nvidia_modules" /etc/mkinitcpio.conf; then
+        sudo sed -i "s/^MODULES=.*/$nvidia_modules/" /etc/mkinitcpio.conf
+        sudo mkinitcpio -P
+    fi
+
+    print_success "boot resolution set"
 }
 
 # Reinstall libraries prebuilt apps forget to depend on, after every `up`
