@@ -1,5 +1,6 @@
 ### 2.88.15: 2026-12-13
 
+* Track `nvim/lazy-lock.json`
 * Update dropbar.nvim for Neovim 0.13
 
 ### 2.88.14: 2026-12-12
