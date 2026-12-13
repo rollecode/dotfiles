@@ -1,3 +1,7 @@
+### 2.88.15: 2026-12-13
+
+* Update dropbar.nvim for Neovim 0.13
+
 ### 2.88.14: 2026-12-12
 
 * Rename fastfetch `Physical Memory` to `Memory`
