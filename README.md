@@ -1,6 +1,6 @@
 # Rolle's dotfiles
 
-![Version](https://img.shields.io/badge/version-2.88.15-purple.svg?style=for-the-badge) ![bash](https://img.shields.io/badge/bash-%23121011.svg?style=for-the-badge&color=%23222222&logo=gnu-bash&logoColor=white) ![linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black) ![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white) ![Lua](https://img.shields.io/badge/Lua-2C2D72?style=for-the-badge&logo=lua&logoColor=white) ![Neovim](https://img.shields.io/badge/Neovim-0.10+-57A143?style=for-the-badge&logo=neovim&logoColor=white) ![WezTerm](https://img.shields.io/badge/WezTerm-4E49EE?style=for-the-badge&logo=wezterm&logoColor=white)
+![Version](https://img.shields.io/badge/version-2.89.0-purple.svg?style=for-the-badge) ![bash](https://img.shields.io/badge/bash-%23121011.svg?style=for-the-badge&color=%23222222&logo=gnu-bash&logoColor=white) ![linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black) ![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white) ![Lua](https://img.shields.io/badge/Lua-2C2D72?style=for-the-badge&logo=lua&logoColor=white) ![Neovim](https://img.shields.io/badge/Neovim-0.10+-57A143?style=for-the-badge&logo=neovim&logoColor=white) ![WezTerm](https://img.shields.io/badge/WezTerm-4E49EE?style=for-the-badge&logo=wezterm&logoColor=white)
   
 Cross-platform configuration files for Neovim and WezTerm with OS-specific settings.
 
@@ -466,6 +466,12 @@ A reboot is flagged when:
 * systemd, glibc, dbus, firmware or microcode were upgraded since boot
 
 The widget re-checks the shell's update daemon after every pacman transaction, so the built-in update count stays current. The fastfetch greeting shows the same two lines through `bin/motd-status`, and drops them when there is nothing to report. Add the widget to the bar from DMS settings, or put `{"id": "rebootIndicator", "enabled": true}` in a widget list in `~/.config/dms/settings.json`.
+
+## rEFInd
+
+`install.sh` copies `refind/refind.conf` to `/boot/efi/EFI/refind`, keeping a dated backup of the old file, and runs `refind/install-theme.sh`. The script clones the [darkmini](https://github.com/LightAir/darkmini) theme if it is missing and renders its icons from the theme's SVG sources.
+
+rEFInd 0.13 doubles icon sizes on screens wider than 1920 px and stretches the theme's PNGs to fit, which blurs them. The script renders them at the doubled size instead: 256 px boot icons, 64 px tool icons and matching selection tiles. Run it again after updating the theme.
 
 ## Hyprland
 

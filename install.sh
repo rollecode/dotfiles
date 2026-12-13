@@ -472,21 +472,17 @@ setup_configs() {
         setup_nextdns_watchdog
         setup_missing_libs_fixer
         setup_boot_resolution
+        setup_refind
     fi
 }
 
 # Draw rEFInd, GRUB and the boot console at the monitor's native size
 setup_boot_resolution() {
     local dotfiles_dir="$HOME/Projects/dotfiles"
-    local refind_conf="/boot/efi/EFI/refind/refind.conf"
     local nvidia_modules="MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)"
 
     if ! pacman -Q nvidia-utils >/dev/null 2>&1; then
         return 0
-    fi
-
-    if sudo test -f "$refind_conf"; then
-        sudo sed -i 's/^resolution .*/resolution max/' "$refind_conf"
     fi
 
     if ! grep -q '^GRUB_GFXMODE=5120x2160,auto$' /etc/default/grub; then
@@ -502,6 +498,24 @@ setup_boot_resolution() {
     fi
 
     print_success "boot resolution set"
+}
+
+# rEFInd config and the darkmini theme with sharp icons
+setup_refind() {
+    local dotfiles_dir="$HOME/Projects/dotfiles"
+    local refind_dir="/boot/efi/EFI/refind"
+
+    if ! sudo test -d "$refind_dir"; then
+        return 0
+    fi
+
+    if ! sudo cmp -s "$dotfiles_dir/refind/refind.conf" "$refind_dir/refind.conf"; then
+        sudo cp "$refind_dir/refind.conf" "$refind_dir/refind.conf.backup.$(date +%Y%m%d-%H%M%S)"
+        sudo cp "$dotfiles_dir/refind/refind.conf" "$refind_dir/refind.conf"
+    fi
+
+    "$dotfiles_dir/refind/install-theme.sh" "$refind_dir"
+    print_success "rEFInd configured"
 }
 
 # Reinstall libraries prebuilt apps forget to depend on, after every `up`

@@ -1,3 +1,7 @@
+### 2.89.0: 2026-12-13
+
+* Add rEFInd config and sharp theme icons
+
 ### 2.88.15: 2026-12-13
 
 * Track `nvim/lazy-lock.json`
