@@ -1,3 +1,7 @@
+### 2.89.1: 2026-12-14
+
+* Remove Knowledge base session capture hook
+
 ### 2.89.0: 2026-12-13
 
 * Add rEFInd config and sharp theme icons
