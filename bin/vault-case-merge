@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+# Merges vault folders whose names differ only by case or Unicode form. macOS sees
+# such a pair as one folder, so Obsidian Sync renames it back and forth forever.
+# Usage: vault-case-merge [--dry-run] VAULT [SYNC_SERVICE]
+import filecmp
+import json
+import os
+import subprocess
+import sys
+import unicodedata
+from collections import defaultdict
+
+SKIP = {".git", "node_modules", ".trash"}
+
+
+def fold(name):
+  return unicodedata.normalize("NFC", name).casefold()
+
+
+def find_pair(vault):
+  for root, dirs, _ in os.walk(vault):
+    dirs[:] = [d for d in dirs if d not in SKIP]
+    groups = defaultdict(list)
+    for d in dirs:
+      if not os.path.islink(os.path.join(root, d)):
+        groups[fold(d)].append(os.path.join(root, d))
+    for paths in groups.values():
+      if len(paths) > 1:
+        return paths
+  return None
+
+
+def attachment_folder(vault):
+  try:
+    with open(os.path.join(vault, ".obsidian", "app.json"), encoding="utf-8") as f:
+      return os.path.join(vault, json.load(f).get("attachmentFolderPath", ""))
+  except (OSError, ValueError):
+    return None
+
+
+def file_count(path):
+  return sum(len(files) for _, _, files in os.walk(path))
+
+
+def pick_keeper(vault, paths):
+  configured = attachment_folder(vault)
+  if configured in paths:
+    return configured
+  return max(paths, key=file_count)
+
+
+def free_name(path):
+  stem, ext = os.path.splitext(path)
+  n = 1
+  while os.path.lexists(f"{stem} (case conflict {n}){ext}"):
+    n += 1
+  return f"{stem} (case conflict {n}){ext}"
+
+
+def merge(source, keeper):
+  for root, _, files in os.walk(source, topdown=False):
+    target = os.path.normpath(os.path.join(keeper, os.path.relpath(root, source)))
+    os.makedirs(target, exist_ok=True)
+    for name in files:
+      old, new = os.path.join(root, name), os.path.join(target, name)
+      if os.path.lexists(new):
+        if filecmp.cmp(old, new, shallow=False):
+          os.remove(old)
+          continue
+        new = free_name(new)
+      os.rename(old, new)
+    # A folder or symlink left behind makes rmdir fail, which is safer than deleting it.
+    os.rmdir(root)
+
+
+def systemctl(action, service):
+  subprocess.run(["systemctl", "--user", action, service], check=True)
+
+
+def is_active(service):
+  return subprocess.run(["systemctl", "--user", "is-active", "--quiet", service]).returncode == 0
+
+
+def main():
+  args = [a for a in sys.argv[1:] if a != "--dry-run"]
+  dry_run = "--dry-run" in sys.argv
+  vault = os.path.abspath(args[0])
+  service = args[1] if len(args) > 1 else None
+
+  pair = find_pair(vault)
+  if not pair:
+    return
+  if dry_run:
+    print("would merge:", *pair, sep="\n  ")
+    return
+
+  restart = bool(service) and is_active(service)
+  if restart:
+    systemctl("stop", service)
+  try:
+    while pair:
+      keeper = pick_keeper(vault, pair)
+      for source in pair:
+        if source != keeper:
+          print(f"merging {source} into {keeper}")
+          merge(source, keeper)
+      pair = find_pair(vault)
+  finally:
+    if restart:
+      systemctl("start", service)
+
+
+if __name__ == "__main__":
+  main()

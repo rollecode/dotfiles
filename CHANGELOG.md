@@ -1,3 +1,8 @@
+### 2.90.0: 2026-12-15
+
+* Add `vault-case-merge` timer for case-duplicate Obsidian folders
+* Add vault folder case rule to `user-memory.md`
+
 ### 2.89.1: 2026-12-14
 
 * Remove Knowledge base session capture hook

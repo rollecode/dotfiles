@@ -1,0 +1,7 @@
+[Unit]
+Description=Merge Obsidian vault folders that differ only by case
+ConditionPathIsDirectory=%h/Documents/Brain dump
+
+[Service]
+Type=oneshot
+ExecStart=%h/Projects/dotfiles/bin/vault-case-merge "%h/Documents/Brain dump" obsidian-sync-brain-dump.service

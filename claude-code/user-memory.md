@@ -49,6 +49,7 @@ The user changed their GitHub username from `ronilaukkarinen` to `rollecode`. Th
 - Always prefer MCP tools over direct file operations. Use Linear MCP instead of searching local files. Use the 0do MCP (`zerodo`, Rolle's own task app at https://0do.app) for tasks; Todoist is retired since 18.11.2026. Use Help Scout MCP for ticket data. Use GitHub MCP for commits/releases. MCP tools are faster and more reliable than raw file searches.
 - When running slash commands (/plan-today, /plan-week, /finish-day), use MCP tools exclusively for data gathering. Never fall back to grepping or reading files directly unless an MCP server is confirmed down.
 - For Obsidian vault content, always use the claude.ai Obsidian MCP (`mcp__claude_ai_Obsidian__*`), never Read, Grep or Edit on `~/Documents/Brain dump/`. The vault the MCP serves is the canonical one and Obsidian is not always running, so the local copy can be out of date
+- Vault folder names keep their exact case: attachments go in `Assets/`, never `assets/`. List the parent folder before creating one. Linux allows both spellings side by side, macOS does not, and Obsidian Sync then renames the folder back and forth forever
 
 ## Linear issues get every property filled
 
