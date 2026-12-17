@@ -1,3 +1,8 @@
+### 2.91.0: 2026-12-17
+
+* Add browser and computer use guide
+* Add `browser-use-local` launcher
+
 ### 2.90.0: 2026-12-15
 
 * Add `vault-case-merge` timer for case-duplicate Obsidian folders

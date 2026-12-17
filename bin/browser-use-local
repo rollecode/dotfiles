@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Run browser-use against a dedicated Chromium profile, never the daily browser.
+set -euo pipefail
+
+CHROMIUM="${BU_CHROMIUM:-/Applications/Chromium.app/Contents/MacOS/Chromium}"
+PROFILE="${BU_PROFILE_DIR:-$HOME/.local/share/browser-use-chromium}"
+PORT="${BU_PORT:-9333}"
+
+export ANONYMIZED_TELEMETRY=false
+export BROWSER_USE_NO_UPDATE_CHECK=1
+export BU_MODEL_CODE=1
+export BH_PRESET_INSPECT_TOGGLE=0
+export BU_CDP_URL="http://127.0.0.1:$PORT"
+
+if [ "${1:-}" = "--stop" ]; then
+  browser-use --reload >/dev/null 2>&1 || true
+  pkill -f -- "--user-data-dir=$PROFILE" || true
+  exit 0
+fi
+
+if ! curl -fsS "$BU_CDP_URL/json/version" >/dev/null 2>&1; then
+  mkdir -p "$PROFILE"
+  chmod 700 "$PROFILE"
+
+  # BU_HEADED=1 opens a window, for logging in by hand
+  mode="--headless=new"
+  if [ -n "${BU_HEADED:-}" ]; then
+    mode="--new-window"
+  fi
+
+  "$CHROMIUM" --user-data-dir="$PROFILE" --remote-debugging-port="$PORT" \
+    --no-first-run --no-default-browser-check "$mode" >/dev/null 2>&1 &
+  for _ in $(seq 1 50); do
+    curl -fsS "$BU_CDP_URL/json/version" >/dev/null 2>&1 && break
+    sleep 0.2
+  done
+fi
+
+exec browser-use "$@"
