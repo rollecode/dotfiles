@@ -1,3 +1,7 @@
+### 2.91.1: 2026-12-17
+
+* Change default browsing to PinchTab and Obscura
+
 ### 2.91.0: 2026-12-17
 
 * Add browser and computer use guide
