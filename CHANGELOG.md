@@ -1,3 +1,7 @@
+### 2.91.2: 2026-12-18
+
+* Fix wrapping restart line in fastfetch
+
 ### 2.91.1: 2026-12-17
 
 * Change default browsing to PinchTab and Obscura

@@ -14,21 +14,37 @@ STATE="${XDG_CACHE_HOME:-$HOME/.cache}/dms/sysupdate.json"
 
 short() { printf '%s' "$1" | grep -oE '^[0-9.]+(-[0-9]+)?' || printf '%s' "$1"; }
 
+# Logo, padding and key take about 55 columns; the value gets the rest.
+VALUE_OVERHEAD=60
+
+fit() {
+  local cols max
+  cols=$({ stty size </dev/tty; } 2>/dev/null | cut -d" " -f2)
+  case "$cols" in ''|*[!0-9]*) cols=$(tput cols 2>/dev/null || echo 120) ;; esac
+  max=$(( cols - VALUE_OVERHEAD ))
+  [ "$max" -lt 20 ] && max=20
+  if [ "${#1}" -gt "$max" ]; then
+    printf '%s…' "${1:0:max-1}"
+  else
+    printf '%s' "$1"
+  fi
+}
+
 restart_line() {
   [ "$(uname)" = Linux ] && [ -r "$REASONS" ] || return 0
 
   local line="" part kind a b c
   while IFS=$'\t' read -r kind a b c; do
     case "$kind" in
-      K) part="kernel $(short "$a") → $(short "$b")" ;;
-      N) part="NVIDIA $a → $b" ;;
-      P) part="$a $b → $c" ;;
+      K) part="kernel $(short "$b")" ;;
+      N) part="NVIDIA $b" ;;
+      P) part="$a" ;;
       *) continue ;;
     esac
     line="${line:+$line, }$part"
   done < <(sh "$REASONS")
 
-  [ -n "$line" ] && printf '%sneeded: %s%s\n' "$ORANGE" "$line" "$RESET"
+  [ -n "$line" ] && printf '%s%s%s\n' "$ORANGE" "$(fit "needed: $line")" "$RESET"
 }
 
 updates_line() {
