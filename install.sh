@@ -193,6 +193,12 @@ install_dependencies() {
                 print_info "Installing ripgrep (required for text search in nvim)..."
                 sudo pacman -S --noconfirm ripgrep
             fi
+
+            # nvim-treesitter builds parsers with it
+            if ! command_exists tree-sitter; then
+                print_info "Installing tree-sitter-cli (required for nvim-treesitter)..."
+                sudo pacman -S --noconfirm tree-sitter-cli
+            fi
             ;;
         fedora|rhel|centos)
             # Check Neovim version and install/upgrade if needed
@@ -298,6 +304,12 @@ install_dependencies() {
             if ! command_exists rg; then
                 print_info "Installing ripgrep (required for text search in nvim)..."
                 brew install ripgrep
+            fi
+
+            # nvim-treesitter builds parsers with it
+            if ! command_exists tree-sitter; then
+                print_info "Installing tree-sitter-cli (required for nvim-treesitter)..."
+                brew install tree-sitter-cli
             fi
 
             if [ ! -d "/Applications/Hammerspoon.app" ]; then

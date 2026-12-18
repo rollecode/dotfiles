@@ -83,7 +83,7 @@ local plugins = {
     opts = {
       transparent_background = true,
       integrations = {
-        lualine = true,
+        lualine = {},
       },
     },
   },
@@ -152,7 +152,7 @@ local plugins = {
         _G.GamifyStreak = function() return '' end
       end
 
-      local custom_theme = require("lualine.themes.catppuccin")
+      local custom_theme = require("lualine.themes.catppuccin-nvim")
 
       -- Set custom background color #42455A for all sections
       for _, mode in pairs(custom_theme) do
@@ -225,6 +225,8 @@ local plugins = {
   -- Barbar (buffer tabs)
   {
     'romgrk/barbar.nvim',
+    -- Last tag (v1.9.1) predates the Neovim 0.13 fix
+    version = false,
     dependencies = {
       'lewis6991/gitsigns.nvim',
       'nvim-tree/nvim-web-devicons',
@@ -281,7 +283,6 @@ local plugins = {
       vim.api.nvim_set_hl(0, 'BufferTabpageFill', { bg = bg })
       vim.api.nvim_set_hl(0, 'BufferTabpages', { bg = bg, fg = '#7f849c' })
     end,
-    version = '^1.0.0',
   },
 
   -- Auto-session - auto-save and auto-restore sessions per directory
@@ -793,60 +794,43 @@ local plugins = {
   -- Treesitter - better syntax highlighting and code understanding
   {
     "nvim-treesitter/nvim-treesitter",
-    branch = "master", -- Must specify master branch
-    lazy = false,      -- Cannot be lazy-loaded
+    branch = "main", -- master is frozen and breaks on Neovim 0.13
+    lazy = false,    -- Cannot be lazy-loaded
     build = ":TSUpdate",
     config = function()
-      -- Ensure all required directories exist with proper permissions
-      local data_dir = vim.fn.stdpath("data")
-      local cache_dir = vim.fn.stdpath("cache")
+      local ts = require("nvim-treesitter")
+      ts.install({ "c", "lua", "vim", "vimdoc", "query" })
 
-      local required_dirs = {
-        data_dir .. "/lazy/nvim-treesitter",
-        data_dir .. "/lazy/nvim-treesitter/parser",
-        cache_dir .. "/nvim-treesitter",
-      }
+      local available = ts.get_available()
 
-      for _, dir in ipairs(required_dirs) do
-        vim.fn.mkdir(dir, "p")
-        -- Verify directory is writable
-        if vim.fn.isdirectory(dir) == 0 or vim.fn.filewritable(dir) ~= 2 then
-          vim.notify(
-            "Warning: Cannot create/write to directory: " .. dir .. "\n" ..
-            "Treesitter may fail to install parsers.\n" ..
-            "Check permissions with: ls -la " .. vim.fn.fnamemodify(dir, ":h"),
-            vim.log.levels.WARN,
-            { title = "Treesitter Setup" }
-          )
+      local function start(buf, lang)
+        if vim.api.nvim_buf_is_valid(buf) then
+          pcall(vim.treesitter.start, buf, lang)
         end
       end
 
-      local ok, err = pcall(function()
-        require("nvim-treesitter.configs").setup({
-          -- Minimal recommended parsers
-          ensure_installed = { "c", "lua", "vim", "vimdoc", "query" },
+      -- Highlight with treesitter, installing missing parsers on first open
+      vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("treesitter_start", { clear = true }),
+        callback = function(args)
+          local lang = vim.treesitter.language.get_lang(args.match)
+          if not lang or not vim.list_contains(available, lang) then
+            return
+          end
 
-          -- Auto-install missing parsers when opening files
-          auto_install = true,
+          if vim.list_contains(ts.get_installed("parsers"), lang) then
+            start(args.buf, lang)
+            return
+          end
 
-          -- Deprecated fields (kept for compatibility)
-          sync_install = false,
-          ignore_install = {},
-          modules = {},
-
-          -- Enable treesitter highlighting
-          highlight = { enable = true },
-        })
-      end)
-
-      if not ok then
-        vim.notify(
-          "Treesitter setup failed: " .. tostring(err) .. "\n" ..
-          "You may need to manually run :TSUpdate",
-          vim.log.levels.WARN,
-          { title = "Treesitter" }
-        )
-      end
+          ts.install(lang):await(function(err)
+            if err then
+              return
+            end
+            vim.schedule(function() start(args.buf, lang) end)
+          end)
+        end,
+      })
     end,
   },
 
