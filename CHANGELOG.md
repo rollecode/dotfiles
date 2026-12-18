@@ -1,3 +1,8 @@
+### 2.92.0: 2026-12-18
+
+* Fix barbar, lualine and treesitter on Neovim 0.13
+* Update nvim plugins when Neovim version changes
+
 ### 2.91.2: 2026-12-18
 
 * Fix wrapping restart line in fastfetch

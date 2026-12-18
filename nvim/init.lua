@@ -30,6 +30,7 @@ vim.g.blamer_delay = 0
 vim.g.blamer_relative_time = 1
 
 -- Load plugins
+require("shared.plugin_sync").run()
 require("lazy").setup("shared.plugins")
 
 -- Set colorscheme
