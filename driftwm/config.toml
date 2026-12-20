@@ -84,6 +84,7 @@ shadow = false
 blur_radius = 4
 blur_strength = 1.5
 blur_vibrancy = 1.5
+blur_refraction = 10
 # Living realm through the frost. Sane only with our patched build: stock
 # driftwm re-renders the scene per frosted window per frame (87% GPU / 216 W);
 # the patch blurs one shared full-output texture at animate_blur_fps instead.
