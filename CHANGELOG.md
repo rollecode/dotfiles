@@ -1,3 +1,7 @@
+### 2.92.2: 2026-12-20
+
+* Fix grid pattern in driftwm blur
+
 ### 2.92.1: 2026-12-20
 
 * Warn when driftwm misses a shared library

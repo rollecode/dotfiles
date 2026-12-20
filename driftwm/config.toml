@@ -82,10 +82,10 @@ title_align = "left"
 shadow = false
 
 # Frosted-glass strength for blurred windows: approximates Hyprland's
-# blur size 12 / passes 4 (Kawase passes + spread here).
+# blur size 12 / passes 4. 1 wide pass aliased into a grid; 4 x 1.5 is smooth.
 [effects]
-blur_radius = 1
-blur_strength = 3.0
+blur_radius = 4
+blur_strength = 1.5
 # Living realm through the frost. Sane only with our patched build: stock
 # driftwm re-renders the scene per frosted window per frame (87% GPU / 216 W);
 # the patch blurs one shared full-output texture at animate_blur_fps instead.
