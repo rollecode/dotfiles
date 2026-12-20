@@ -1,3 +1,7 @@
+### 2.92.1: 2026-12-20
+
+* Warn when driftwm misses a shared library
+
 ### 2.92.0: 2026-12-18
 
 * Fix barbar, lualine and treesitter on Neovim 0.13

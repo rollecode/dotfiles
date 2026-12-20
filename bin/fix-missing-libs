@@ -16,6 +16,7 @@ PACKAGES=(
   1password
   discord
   signal-desktop
+  driftwm
 )
 
 check_only=0
@@ -38,6 +39,11 @@ for pkg in "${PACKAGES[@]}"; do
   done < <(pacman -Qlq "$pkg")
 done
 
+# The patched compositor is outside pacman; a missing library there means no login.
+for soname in $(ldd /usr/local/bin/driftwm 2>/dev/null | awk '/not found/ {print $1}'); do
+  missing+=("driftwm-local $soname")
+done
+
 status=0
 for entry in $(printf '%s\n' "${missing[@]}" | sort -u | tr ' ' '|'); do
   pkg=${entry%|*}
@@ -46,7 +52,10 @@ for entry in $(printf '%s\n' "${missing[@]}" | sort -u | tr ' ' '|'); do
   # libfoo.so.36 is provided as libfoo.so=36-64
   provider=$(pacman -Sp --print-format '%n' "${soname%%.so.*}.so=${soname#*.so.}-64" 2>/dev/null)
 
-  if [ -z "$provider" ]; then
+  if [[ "$pkg" == driftwm* ]]; then
+    echo "  !!! LOGIN WILL FAIL: $pkg needs $soname, rebuild driftwm before rebooting"
+    status=1
+  elif [ -z "$provider" ]; then
     echo "  $pkg needs $soname, no package provides it yet"
     status=1
   elif [ "$check_only" -eq 1 ]; then
