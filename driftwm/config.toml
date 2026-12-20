@@ -18,12 +18,9 @@ autostart = [
   # dies with the login password and every login asks for a new keyring.
   "gnome-keyring-daemon --start --components=secrets,pkcs11",
   "swaybg -i /home/rolle/Pictures/Wallpapers/quantum-stars-bg.png -m fill",
-  # Signal, Discord and Element start hidden in the tray. Staggered so the login isn't
-  # a thundering herd; the last step parks the camera back home.
+  # Signal starts hidden in the tray. Staggered so the login isn't a thundering
+  # herd; the last step parks the camera back home.
   "sleep 9; exec signal-desktop --start-in-tray",
-  "sleep 13; exec /home/rolle/Projects/dotfiles/driftwm/discord-launch.sh --start-minimized",
-  # The wrapper, not /opt directly: it sets the LD_PRELOAD sqlcipher needs.
-  "sleep 14; exec /usr/bin/element-desktop-nightly --hidden",
   "sleep 20; driftwm msg camera 0 0; driftwm msg zoom 1.0",
   # tmux sessions with claude resumed, detached: no windows, no empty sessions.
   "sleep 22; systemctl --user restart --no-block tmux-layout-restore.service",
@@ -86,6 +83,7 @@ shadow = false
 [effects]
 blur_radius = 4
 blur_strength = 1.5
+blur_vibrancy = 1.5
 # Living realm through the frost. Sane only with our patched build: stock
 # driftwm re-renders the scene per frosted window per frame (87% GPU / 216 W);
 # the patch blurs one shared full-output texture at animate_blur_fps instead.
