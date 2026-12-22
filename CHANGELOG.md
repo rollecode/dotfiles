@@ -1,3 +1,7 @@
+### 2.92.4: 2026-12-22
+
+* Fix night shader log always saying 0%
+
 ### 2.92.3: 2026-12-22
 
 * Add rule against unattended graphics card jobs

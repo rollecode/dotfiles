@@ -87,7 +87,7 @@ app_cache_dir() {
 
 # Same arguments and cache settings Steam gives its own replay.
 replay_db() {
-  local app=$1 cache=$2 db=$3 state=$4
+  local app=$1 cache=$2 db=$3 state=$4 part=$5 parts=$6 done total percent
   __GL_SHADER_DISK_CACHE_PATH="$cache/nvidiav1" \
   __GL_SHADER_DISK_CACHE_APP_NAME=steamapp_shader_cache \
   __GL_SHADER_DISK_CACHE_READ_ONLY_APP_NAME='steam_shader_cache;steamapp_merged_shader_cache' \
@@ -106,7 +106,9 @@ replay_db() {
       [[ "$line" =~ Overall\ ([0-9]+)\ /\ ([0-9]+) ]] || continue
       [ "$SECONDS" -ge "${next_report:-0}" ] || continue
       next_report=$((SECONDS + PROGRESS_EVERY_S))
-      log_line "Still replaying $app (0%, ${BASH_REMATCH[1]}/${BASH_REMATCH[2]})."
+      done=${BASH_REMATCH[1]} total=${BASH_REMATCH[2]}
+      percent=$(((part * 100 + (total > 0 ? done * 100 / total : 0)) / parts))
+      log_line "Still replaying $app ($percent%, $done/$total)."
       if user_is_gaming; then
         pkill -f "^$FOSSILIZE" || true
       fi
@@ -115,16 +117,20 @@ replay_db() {
 }
 
 replay_all() {
-  local app buckets cache state bucket db
+  local app buckets cache state bucket db dbs part
   replay_plan | while read -r app buckets; do
     cache=$(app_cache_dir "$app")
     [ -n "$cache" ] || continue
     # Steam keeps the replay state in the newest bucket.
     state="$cache/fozpipelinesv6/steamapprun_pipeline_cache.${buckets##* }"
+    dbs=()
     for bucket in $buckets; do
       db="$cache/fozpipelinesv6/steamapprun_pipeline_cache.$bucket/steam_pipeline_cache.foz"
-      [ -s "$db" ] || continue
-      if user_is_gaming || ! replay_db "$app" "$cache" "$db" "$state"; then
+      [ -s "$db" ] && dbs+=("$db")
+    done
+    log_line "Starting processing job for app $app!"
+    for part in "${!dbs[@]}"; do
+      if user_is_gaming || ! replay_db "$app" "$cache" "${dbs[part]}" "$state" "$part" "${#dbs[@]}"; then
         log_line "Destroyed compile job $app."
         return 0
       fi
