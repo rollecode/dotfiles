@@ -19,6 +19,7 @@ Hard rules, no exceptions:
 - NEVER `systemctl stop` a unit derived from a process's cgroup path - the first `.service` there is usually `user@1000.service` (the whole session). This exact mistake killed the session and lost game progress on 6.7.2026.
 - Never stop/restart `user@<uid>.service`, `user-<uid>.slice`, `session-*.scope`, `graphical-session.target`, gdm, or any parent slice while a session is live.
 - Never kill or restart the compositor (driftwm/Hyprland), DMS, or Xwayland without being explicitly asked.
+- Never run renders, headless browsers or local models on the graphics card unless Rolle asked for the card in this conversation. No `--use-angle=gl`, `--use-angle=gl-egl`, `--use-angle=vulkan` or `--enable-gpu`; use `--use-angle=swiftshader --enable-unsafe-swiftshader`. When Rolle did ask, 1 job at a time and only while Rolle is at the computer. 4 such jobs at once were running when the card dropped off the bus on 22.12.2026, which killed the session.
 - To reload a shell managed by a systemd user service, restart the service (`systemctl --user restart <unit>`); do not use the app's own `restart` subcommand, which can spawn a second instance outside systemd's supervision.
 
 ### macOS

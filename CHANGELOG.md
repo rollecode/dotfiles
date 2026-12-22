@@ -1,3 +1,7 @@
+### 2.92.3: 2026-12-22
+
+* Add rule against unattended graphics card jobs
+
 ### 2.92.2: 2026-12-20
 
 * Fix grid pattern in driftwm blur
