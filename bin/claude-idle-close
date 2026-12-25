@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Close claude in tmux tabs unused for 24 hours. The tab and its shell stay,
+with the command that resumes the conversation typed in and waiting for Enter.
+
+Left alone: working sessions, running background commands, unsent text, open
+questions and conversations with no saved file. --dry-run only lists.
+"""
+import datetime
+import glob
+import importlib.machinery
+import importlib.util
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import time
+
+IDLE_SECONDS = 24 * 3600
+EXIT_SECONDS = 20
+TAIL_BYTES = 6_000_000
+SHELLS = {"bash", "fish", "sh", "zsh"}
+TRUST_PROMPT = "Trust this folder?"
+PARKED = "@claude_resume"
+CLOSE = "close"
+
+
+def load(name):
+    path = os.path.join(os.path.dirname(os.path.realpath(__file__)), name)
+    loader = importlib.machinery.SourceFileLoader(name.replace("-", "_"), path)
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+    loader.exec_module(module)
+    return module
+
+
+def has_draft(screen):
+    """Text typed at the prompt; the dim text there is Claude's own suggestion."""
+    prompts = [line for line in screen.splitlines() if "❯" in line]
+    if not prompts:
+        return True
+    text = re.sub(r"\x1b\[2m.*?(\x1b\[0m|$)", "", prompts[-1])
+    text = re.sub(r"\x1b\[[0-9;]*m", "", text)
+    return bool(text.split("❯", 1)[1].strip())
+
+
+def verdict(status, used, started, screen, jobs, now):
+    """CLOSE, or why the tab is left alone. used is None without a saved conversation."""
+    if status is None:
+        if TRUST_PROMPT in screen and now - started > IDLE_SECONDS:
+            return CLOSE
+        return "not started"
+    if status != "idle":
+        return status
+    if used is None:
+        return "no saved conversation"
+    if now - used < IDLE_SECONDS:
+        return "in use"
+    if jobs:
+        return "background command running"
+    if has_draft(screen):
+        return "unsent text or open question"
+    return CLOSE
+
+
+def last_message(path):
+    with open(path, "rb") as fh:
+        fh.seek(max(0, os.path.getsize(path) - TAIL_BYTES))
+        lines = fh.read().split(b"\n")
+    for line in reversed(lines):
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        if entry.get("type") in ("user", "assistant") and entry.get("timestamp"):
+            return datetime.datetime.fromisoformat(entry["timestamp"].replace("Z", "+00:00")).timestamp()
+    return 0
+
+
+def last_used(cfg, record):
+    files = glob.glob(os.path.join(cfg, "projects", "*", record.get("sessionId", "?") + ".jsonl"))
+    if not files:
+        return None
+    stamps = [record.get(k) or 0 for k in ("startedAt", "promptedAt", "statusUpdatedAt")]
+    return max([s / 1000 for s in stamps] + [last_message(f) for f in files])
+
+
+def started_at(pid):
+    ticks = int(open("/proc/%s/stat" % pid).read().rsplit(")", 1)[1].split()[19])
+    uptime = float(open("/proc/uptime").read().split()[0])
+    return time.time() - uptime + ticks / os.sysconf("SC_CLK_TCK")
+
+
+def check(save, pane, pid):
+    cfg = save.config_dir(pid) or os.path.expanduser("~/.claude")
+    try:
+        record = json.load(open(os.path.join(cfg, "sessions", "%s.json" % pid)))
+    except (OSError, ValueError):
+        record = None
+    screen = save.sh("tmux", "capture-pane", "-p", "-e", "-t", pane)
+    jobs = [c for c in save.sh("ps", "-o", "comm=", "--ppid", pid).split() if c in SHELLS]
+    used = last_used(cfg, record) if record else None
+    started = started_at(pid)
+    status = (record.get("status") or "unknown") if record else None
+    return verdict(status, used, started, screen, jobs, time.time()), used or started
+
+
+def close(save, pane, pid, command):
+    save.sh("tmux", "set-option", "-p", "-t", pane, PARKED, command)
+    os.kill(int(pid), signal.SIGTERM)
+    for _ in range(EXIT_SECONDS * 2):
+        time.sleep(0.5)
+        if save.sh("tmux", "display", "-p", "-t", pane, "#{pane_current_command}").strip() in SHELLS:
+            time.sleep(0.5)
+            save.sh("tmux", "send-keys", "-t", pane, "-l", command)
+            return "closed"
+    return "asked to exit, still running"
+
+
+def main():
+    dry = "--dry-run" in sys.argv
+    only = {a for a in sys.argv[1:] if a.isdigit()}
+    save, restore = load("tmux-layout-save"), load("tmux-layout-restore")
+    panes = save.sh("tmux", "list-panes", "-a", "-F",
+                    "#{pane_id}\t#{pane_pid}\t#{pane_current_command}\t#{session_name}")
+    for line in panes.splitlines():
+        pane, shell, cmd, session = line.split("\t")
+        pid = save.foreground_pid(shell)
+        if cmd != "claude" or not pid or (only and pid not in only):
+            continue
+        result, used = check(save, pane, pid)
+        tab = dict(save.pane_info(cmd, shell), cmd=cmd)
+        command = restore.launch_command(session, tab, False)
+        if result == CLOSE and not command:
+            result = "no conversation id"
+        if result == CLOSE and not dry:
+            result = close(save, pane, pid, command)
+        print("%-24s %-8s %5.1f h  %-30s %s" % (session, pid, (time.time() - used) / 3600, result, command))
+
+
+if __name__ == "__main__":
+    main()

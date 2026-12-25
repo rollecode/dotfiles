@@ -1,3 +1,8 @@
+### 2.93.0: 2026-12-25
+
+* Add automatic closing of Claude sessions unused for 24 hours
+* Fix outdated tmux restore test
+
 ### 2.92.5: 2026-12-25
 
 * Mark idle sessions in Claude pace samples

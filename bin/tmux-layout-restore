@@ -5,7 +5,8 @@ back where it was on the canvas.
 
 claude and agy resume the conversation they had open, claude under the same
 CLAUDE_CONFIG_DIR (cw, claudepersonal). A tab with nothing to resume is left
-out, and a session with no tabs left is not recreated empty. Existing sessions are never touched.
+out, and a session with no tabs left is not recreated empty. A tab closed by
+claude-idle-close gets its resume command typed in, not run. Existing sessions are never touched.
 """
 import json
 import os
@@ -134,7 +135,7 @@ def tabs_of(entry):
 def recreate(name, entry):
     first_claude, runnable = True, []
     for tab in sorted(tabs_of(entry), key=lambda t: t.get("window", 0)):
-        command = launch_command(name, tab, first_claude)
+        command = tab.get("parked") or launch_command(name, tab, first_claude)
         if tab.get("cmd") == "claude":
             first_claude = False
         if command:
@@ -151,7 +152,11 @@ def recreate(name, entry):
             print("  %s: could not create tab for %s" % (name, command))
             continue
         # Typed into the interactive shell so it gets the full login env.
-        subprocess.run(["tmux", "send-keys", "-t", pane, command, "Enter"])
+        subprocess.run(["tmux", "send-keys", "-t", pane, "-l", command])
+        if tab.get("parked"):
+            subprocess.run(["tmux", "set-option", "-p", "-t", pane, "@claude_resume", command])
+            continue
+        subprocess.run(["tmux", "send-keys", "-t", pane, "Enter"])
         print("  %s recreated: %s" % (name, command))
 
 

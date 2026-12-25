@@ -89,20 +89,25 @@ def tmux_sessions():
     """Every window of every session, first pane each, in window order."""
     out = sh("tmux", "list-panes", "-a", "-F",
              "#{session_name}\t#{window_index}\t#{window_name}\t#{automatic-rename}"
-             "\t#{pane_index}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_pid}")
+             "\t#{pane_index}\t#{pane_current_path}\t#{pane_current_command}\t#{pane_pid}"
+             "\t#{pane_id}\t#{@claude_resume}")
     sessions = {}
     seen = set()
-    for line in out.strip().splitlines():
+    for line in out.splitlines():
         parts = line.split("\t")
-        if len(parts) != 8:
+        if len(parts) != 10:
             continue
-        name, win, wname, auto, _pane, cwd, cmd, pid = parts
+        name, win, wname, auto, _pane, cwd, cmd, pid, pane_id, parked = parts
         if (name, win) in seen:
             continue
         seen.add((name, win))
         tab = {"window": int(win), "name": "" if auto == "1" else wname,
                "cwd": cwd, "cmd": cmd}
         tab.update(pane_info(cmd, pid))
+        if parked and cmd == "claude":
+            sh("tmux", "set-option", "-pu", "-t", pane_id, "@claude_resume")
+        elif parked:
+            tab["parked"] = parked               # closed by claude-idle-close
         sessions.setdefault(name, []).append(tab)
     return sessions
 

@@ -1,0 +1,6 @@
+[Unit]
+Description=Close claude in tmux tabs unused for 24 hours
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/claude-idle-close
