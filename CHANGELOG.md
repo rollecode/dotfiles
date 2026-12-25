@@ -1,3 +1,7 @@
+### 2.94.1: 2026-12-25
+
+* Fix expired 5-hour window marked as fresh Claude usage
+
 ### 2.94.0: 2026-12-25
 
 * Add `careful-run` for heavy jobs without jamming the desktop
