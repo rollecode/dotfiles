@@ -30,6 +30,8 @@ LEDGER="$PROFILE_DIR/usage-pace.jsonl"
 LATEST="$PROFILE_DIR/usage-pace-latest.json"
 LOCK="$PROFILE_DIR/.usage-pace.lock"
 LOCKDIR="$PROFILE_DIR/.usage-pace.lock.d"
+# Each session's last figures, to tell a fresh reading from an idle session repeating old ones.
+SESSIONS="$PROFILE_DIR/.usage-pace-sessions"
 HEARTBEAT_S=600
 MAX_LINES=5000
 
@@ -91,6 +93,23 @@ fi
 
 mkdir -p "$(dirname "$LEDGER")" 2>/dev/null
 LAST=$(tail -n 1 "$LEDGER" 2>/dev/null)
+
+# A session's rate limits only change when an API reply brings new ones, so a
+# change is a fresh reading. An idle session keeps repeating what it last saw,
+# even across an early reset, so its readings are marked stale. No session id
+# leaves the mark out, which readers treat as unknown.
+SID=$(printf '%s' "$INPUT" | jq -r '.session_id // empty' 2>/dev/null | tr -cd 'A-Za-z0-9-')
+if [ -n "$SID" ]; then
+  mkdir -p "$SESSIONS" 2>/dev/null
+  CUR=$(printf '%s' "$SAMPLE" | jq -r '"\(.w) \(.h5)"')
+  PREV=$(cat "$SESSIONS/$SID" 2>/dev/null)
+  FRESH=false
+  [ -n "$PREV" ] && [ "$PREV" != "$CUR" ] && FRESH=true
+  [ "$PREV" = "$CUR" ] || printf '%s\n' "$CUR" > "$SESSIONS/$SID" 2>/dev/null
+  SAMPLE=$(printf '%s' "$SAMPLE" | jq -c --argjson f "$FRESH" '. + {fresh: $f}')
+  [ "$FRESH" = true ] && LAST=""
+  find "$SESSIONS" -type f -mtime +8 -delete 2>/dev/null
+fi
 
 if [ -n "$LAST" ]; then
   CHANGED=$(jq -n --argjson a "$LAST" --argjson b "$SAMPLE" --argjson hb "$HEARTBEAT_S" '

@@ -1,3 +1,7 @@
+### 2.92.5: 2026-12-25
+
+* Mark idle sessions in Claude pace samples
+
 ### 2.92.4: 2026-12-22
 
 * Fix night shader log always saying 0%
