@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# Runs 1 heavy job (headless browser, render, test suite, local model) without
+# jamming the desktop. All sessions share the queue, so only 1 job runs at a time.
+#   careful-run [--gpu] [--cores N] [--memory GB] [--minutes N] <command...>
+#   careful-run --status
+# Exit 75: the machine had no room and the command was not run, or it was stopped.
+
+set -euo pipefail
+
+readonly NO_ROOM=75
+readonly WAIT_S=120
+readonly WATCH_EVERY_S=1
+# What must stay free for everything else while the job runs.
+readonly SPARE_CORES=2
+readonly SPARE_MEMORY_GB=4
+readonly START_VRAM_MB=1500
+readonly SPARE_VRAM_MB=800
+readonly MAX_GPU_LOAD=60
+readonly LOCK="${XDG_RUNTIME_DIR:-/tmp}/careful-run.lock"
+
+cores=2 memory=3 minutes=5 use_gpu=no
+
+# Steam's reaper gets SteamLaunch as an argument of its own. Whole arguments and
+# process names only, so a command that mentions a game does not count.
+game_running() {
+  grep -qszx SteamLaunch /proc/[0-9]*/cmdline || pgrep -x 'wineserver|gamescope' >/dev/null
+}
+
+# Cores nobody used during the last second, as a whole number.
+free_cores() {
+  local a b
+  a=$(awk '/^cpu /{print $5 + $6}' /proc/stat)
+  sleep 1
+  b=$(awk '/^cpu /{print $5 + $6}' /proc/stat)
+  echo $(((b - a) / $(getconf CLK_TCK)))
+}
+
+free_memory_gb() {
+  awk '/^MemAvailable/{print int($2 / 1048576)}' /proc/meminfo
+}
+
+free_vram_mb() {
+  nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits
+}
+
+gpu_load() {
+  nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits
+}
+
+# Prints why the job cannot start now, or nothing when there is room.
+obstacle() {
+  local n
+  if game_running; then echo "a game is running"; return; fi
+  n=$(free_memory_gb)
+  if ((n < memory + SPARE_MEMORY_GB)); then echo "only $n GB of memory is free"; return; fi
+  n=$(free_cores)
+  if ((n < cores + SPARE_CORES)); then echo "only $n cores are free"; return; fi
+  if [[ $use_gpu == no ]]; then return; fi
+  n=$(free_vram_mb)
+  if ((n < START_VRAM_MB)); then echo "only $n MB of graphics memory is free"; return; fi
+  n=$(gpu_load)
+  if ((n > MAX_GPU_LOAD)); then echo "the graphics card is $n % busy"; fi
+}
+
+status() {
+  echo "load $(cut -d' ' -f1-3 /proc/loadavg), $(free_cores) of $(nproc) cores free, $(free_memory_gb) GB of memory free"
+  if command -v nvidia-smi >/dev/null; then echo "graphics card $(gpu_load) % busy, $(free_vram_mb) MB free"; fi
+  if game_running; then echo "a game is running"; fi
+}
+
+refuse() {
+  echo "careful-run: $1, not run" >&2
+  exit "$NO_ROOM"
+}
+
+wait_for_room() {
+  local why
+  until why=$(obstacle); [[ -z $why ]]; do
+    if ((SECONDS > WAIT_S)) || [[ $why == "a game is running" ]]; then refuse "$why"; fi
+    sleep 5
+  done
+}
+
+# Why the running job has to end now, or nothing when it can go on.
+trouble() {
+  if game_running; then echo "a game started"; return; fi
+  if (($(free_memory_gb) < SPARE_MEMORY_GB / 2)); then echo "memory ran short"; return; fi
+  if [[ $use_gpu == yes ]] && (($(free_vram_mb) < SPARE_VRAM_MB)); then echo "graphics memory ran short"; fi
+}
+
+stop_job() {
+  systemctl --user stop "$unit" 2>/dev/null || true
+}
+
+while (($#)); do
+  case $1 in
+    --gpu) use_gpu=yes; shift ;;
+    --cores) cores=$2; shift 2 ;;
+    --memory) memory=$2; shift 2 ;;
+    --minutes) minutes=$2; shift 2 ;;
+    --status) status; exit ;;
+    --) shift; break ;;
+    *) break ;;
+  esac
+done
+if (($# == 0)); then sed -n '2,6s/^# \{0,1\}//p' "$0"; exit 64; fi
+
+total_gb=$(awk '/^MemTotal/{print int($2 / 1048576)}' /proc/meminfo)
+if ((cores + SPARE_CORES > $(nproc) || memory + SPARE_MEMORY_GB > total_gb)); then
+  refuse "more than this machine can spare"
+fi
+
+exec 9>"$LOCK"
+flock -w "$WAIT_S" 9 || refuse "another job is still running"
+SECONDS=0
+wait_for_room
+
+# A hard limit instead of nice: the desktop can raise the priority of a browser.
+# No D-Bus for the job: Chromium uses it to move itself out of the limits.
+unit="careful-run-$$.scope"
+trap 'stop_job; exit 130' INT TERM
+systemd-run --user --scope --quiet --collect --unit="$unit" \
+  -p CPUQuota="$((cores * 100))%" -p CPUWeight=20 \
+  -p MemoryMax="${memory}G" -p RuntimeMaxSec="$((minutes * 60))" \
+  env DBUS_SESSION_BUS_ADDRESS=unix:path=/dev/null "$@" 9>&- &
+job=$!
+
+while kill -0 "$job" 2>/dev/null; do
+  why=$(trouble)
+  if [[ -n $why ]]; then
+    stop_job
+    echo "careful-run: $why, stopped" >&2
+    exit "$NO_ROOM"
+  fi
+  sleep "$WATCH_EVERY_S"
+done
+
+code=0
+wait "$job" || code=$?
+exit "$code"

@@ -1,3 +1,8 @@
+### 2.94.0: 2026-12-25
+
+* Add `careful-run` for heavy jobs without jamming the desktop
+* Change graphics card rule to allow use when there is room
+
 ### 2.93.0: 2026-12-25
 
 * Add automatic closing of Claude sessions unused for 24 hours

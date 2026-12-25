@@ -1,6 +1,6 @@
 # Rolle's dotfiles
 
-![Version](https://img.shields.io/badge/version-2.93.0-purple.svg?style=for-the-badge) ![bash](https://img.shields.io/badge/bash-%23121011.svg?style=for-the-badge&color=%23222222&logo=gnu-bash&logoColor=white) ![linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black) ![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white) ![Lua](https://img.shields.io/badge/Lua-2C2D72?style=for-the-badge&logo=lua&logoColor=white) ![Neovim](https://img.shields.io/badge/Neovim-0.10+-57A143?style=for-the-badge&logo=neovim&logoColor=white) ![WezTerm](https://img.shields.io/badge/WezTerm-4E49EE?style=for-the-badge&logo=wezterm&logoColor=white)
+![Version](https://img.shields.io/badge/version-2.94.0-purple.svg?style=for-the-badge) ![bash](https://img.shields.io/badge/bash-%23121011.svg?style=for-the-badge&color=%23222222&logo=gnu-bash&logoColor=white) ![linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black) ![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white) ![Lua](https://img.shields.io/badge/Lua-2C2D72?style=for-the-badge&logo=lua&logoColor=white) ![Neovim](https://img.shields.io/badge/Neovim-0.10+-57A143?style=for-the-badge&logo=neovim&logoColor=white) ![WezTerm](https://img.shields.io/badge/WezTerm-4E49EE?style=for-the-badge&logo=wezterm&logoColor=white)
   
 Cross-platform configuration files for Neovim and WezTerm with OS-specific settings.
 
@@ -346,6 +346,17 @@ mkdir -p ~/.config/tmux && ln -sfn ~/Projects/dotfiles/tmux/tmux.conf ~/.config/
 Claude in a tmux tab that has not been used for 24 hours is closed to free memory. The tmux session and its shell stay, with the `claude --resume` command typed in: attach and press Enter to continue. Sessions with a running background command, unsent text or an open question are left alone.
 
 `claude-idle-close --dry-run` lists what would be closed. The hourly timer is `claude-idle-close.timer`, and `systemctl --user disable --now claude-idle-close.timer` turns it off.
+
+### Heavy jobs
+
+`careful-run <command>` runs a headless browser, render, test suite or local model without jamming the desktop (Linux). Jobs from all Claude sessions share 1 queue. A job starts only when there is room, gets 2 cores, 3 GB of memory and 5 minutes by default, and is stopped if a Steam game starts or memory runs short. Exit code 75 means the job was not run or was stopped.
+
+```bash
+careful-run --status
+careful-run --gpu --cores 2 --memory 3 --minutes 5 node screenshot.js
+```
+
+`--gpu` also checks the graphics card's load and free memory (NVIDIA). For Chromium on the card, pass `--use-angle=gl-egl --ignore-gpu-blocklist`. The job has no D-Bus, because Chromium would use it to move itself out of the limits. `bin/careful-run-test.sh` is the self-check.
 
 ### Zellij
 

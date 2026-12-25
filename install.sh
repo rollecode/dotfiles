@@ -574,9 +574,9 @@ setup_systemd_user_services() {
     print_info "Setting up systemd user services..."
     mkdir -p "$target_dir"
 
-    # The tmux-layout and claude-idle-close units run these from ~/.local/bin
+    # The tmux-layout and claude-idle-close units and Claude sessions run these from ~/.local/bin
     mkdir -p "$HOME/.local/bin"
-    for f in tmux-layout-save tmux-layout-restore claude-idle-close; do
+    for f in tmux-layout-save tmux-layout-restore claude-idle-close careful-run; do
         ln -sfn "$dotfiles_dir/bin/$f" "$HOME/.local/bin/$f"
     done
 
