@@ -1,6 +1,6 @@
 # Rolle's dotfiles
 
-![Version](https://img.shields.io/badge/version-2.94.1-purple.svg?style=for-the-badge) ![bash](https://img.shields.io/badge/bash-%23121011.svg?style=for-the-badge&color=%23222222&logo=gnu-bash&logoColor=white) ![linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black) ![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white) ![Lua](https://img.shields.io/badge/Lua-2C2D72?style=for-the-badge&logo=lua&logoColor=white) ![Neovim](https://img.shields.io/badge/Neovim-0.10+-57A143?style=for-the-badge&logo=neovim&logoColor=white) ![WezTerm](https://img.shields.io/badge/WezTerm-4E49EE?style=for-the-badge&logo=wezterm&logoColor=white)
+![Version](https://img.shields.io/badge/version-2.95.0-purple.svg?style=for-the-badge) ![bash](https://img.shields.io/badge/bash-%23121011.svg?style=for-the-badge&color=%23222222&logo=gnu-bash&logoColor=white) ![linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black) ![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white) ![Lua](https://img.shields.io/badge/Lua-2C2D72?style=for-the-badge&logo=lua&logoColor=white) ![Neovim](https://img.shields.io/badge/Neovim-0.10+-57A143?style=for-the-badge&logo=neovim&logoColor=white) ![WezTerm](https://img.shields.io/badge/WezTerm-4E49EE?style=for-the-badge&logo=wezterm&logoColor=white)
   
 Cross-platform configuration files for Neovim and WezTerm with OS-specific settings.
 
@@ -346,6 +346,17 @@ mkdir -p ~/.config/tmux && ln -sfn ~/Projects/dotfiles/tmux/tmux.conf ~/.config/
 Claude in a tmux tab that has not been used for 24 hours is closed to free memory. The tmux session and its shell stay, with the `claude --resume` command typed in: attach and press Enter to continue. Sessions with a running background command, unsent text or an open question are left alone.
 
 `claude-idle-close --dry-run` lists what would be closed. The hourly timer is `claude-idle-close.timer`, and `systemctl --user disable --now claude-idle-close.timer` turns it off.
+
+### Shared MCP helpers
+
+Local MCP servers run once as `mcp-shared@<name>.service` instead of once per Claude or agy session (Linux). They need [mcp-proxy](https://github.com/sparfenyuk/mcp-proxy), installed with `uv tool install mcp-proxy`, and listen on 127.0.0.1 behind a password.
+
+Each helper has 2 files in `~/.config/mcp-shared`: `<name>.json` with its `mcpServers` entry and `<name>.env` with `PORT=`. `auth.env` holds `MCP_PROXY_AUTH_TOKEN=` for all of them.
+
+```bash
+systemctl --user enable --now mcp-shared@example.service
+claude mcp add -t http -s user example http://127.0.0.1:PORT/servers/example/mcp -H "Authorization: Bearer TOKEN"
+```
 
 ### Heavy jobs
 

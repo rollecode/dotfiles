@@ -1,3 +1,7 @@
+### 2.95.0: 2026-12-26
+
+* Add shared MCP helpers for all Claude and agy sessions
+
 ### 2.94.1: 2026-12-25
 
 * Fix expired 5-hour window marked as fresh Claude usage

@@ -1,0 +1,16 @@
+# One MCP helper shared by all Claude and agy sessions.
+# ~/.config/mcp-shared: auth.env has the token, <name>.env the port, <name>.json the command.
+[Unit]
+Description=Shared MCP helper %i
+After=graphical-session.target
+StartLimitIntervalSec=0
+
+[Service]
+EnvironmentFile=%h/.config/mcp-shared/auth.env
+EnvironmentFile=%h/.config/mcp-shared/%i.env
+ExecStart=%h/.local/bin/mcp-proxy --host 127.0.0.1 --port ${PORT} --stateless --pass-environment --initialization-timeout 60 --log-level WARNING --named-server-config %h/.config/mcp-shared/%i.json
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
