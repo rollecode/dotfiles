@@ -1,3 +1,7 @@
+### 2.95.1: 2026-12-26
+
+* Fix browser freezing with the terminal tab that opened it
+
 ### 2.95.0: 2026-12-26
 
 * Add shared MCP helpers for all Claude and agy sessions

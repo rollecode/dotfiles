@@ -1,0 +1,3 @@
+#!/bin/sh
+# Start the app outside the terminal's job, so pausing or closing a Claude tab doesn't take the browser with it.
+exec setsid -f /usr/bin/xdg-open "$@"
