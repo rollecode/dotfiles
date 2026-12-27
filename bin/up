@@ -1,2 +1,2 @@
 #!/bin/bash
-sudo pacman -Suy --noconfirm && yay -Suy --noconfirm --needed --cleanafter && fix-missing-libs
+sudo pacman -Suy --noconfirm && yay -Suy --noconfirm --needed --cleanafter --ignore plexamp && fix-missing-libs && plexamp-update

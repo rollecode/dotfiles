@@ -540,6 +540,8 @@ setup_missing_libs_fixer() {
 
     sudo install -m755 "$dotfiles_dir/bin/up" /usr/local/bin/up
     sudo install -m755 "$dotfiles_dir/bin/fix-missing-libs" /usr/local/bin/fix-missing-libs
+    sudo pacman -S --needed --noconfirm jq minisign >/dev/null
+    sudo install -m755 "$dotfiles_dir/bin/plexamp-update" /usr/local/bin/plexamp-update
     sudo install -Dm644 "$dotfiles_dir/pacman/hooks/zz-check-app-libs.hook" /etc/pacman.d/hooks/zz-check-app-libs.hook
     sudo rm -f /usr/local/bin/check-app-libs
     print_success "fix-missing-libs installed"

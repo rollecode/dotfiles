@@ -1,0 +1,46 @@
+#!/bin/bash
+# Builds and installs a new Plexamp when Plex has released one. `up` runs this last.
+set -euo pipefail
+
+readonly FEED='https://plexamp.plex.tv/desktop/tauri-update.json'
+readonly TEMPLATE="$HOME/Projects/dotfiles/plexamp"
+# Plex's own release key, taken from the Plexamp binary.
+readonly PLEX_KEY='RWTeYcqzCRmCyeaX7qKCX8SGBTOqcGPpi4g+5Ut6unEgrh8dRZweQdiM'
+
+fail() {
+  echo "plexamp-update: $1" >&2
+  exit 1
+}
+
+installed=$(pacman -Q plexamp 2>/dev/null) || exit 0
+installed=${installed#* }
+installed=${installed%-*}
+
+feed=$(curl -fsS -m 20 "$FEED") || fail "could not read Plex's version list"
+version=$(jq -r '.version' <<< "$feed")
+[[ $version =~ ^[0-9]+(\.[0-9]+)*$ ]] || fail "unexpected version in Plex's list: $version"
+
+if [ "$(vercmp "$version" "$installed")" -le 0 ]; then
+  echo "Plexamp $installed is the latest version"
+  exit 0
+fi
+
+echo "Updating Plexamp $installed to $version"
+build=$(mktemp -d "${XDG_CACHE_HOME:-$HOME/.cache}/plexamp-update.XXXXXX")
+trap 'rm -rf "${build:?}"' EXIT
+cp "$TEMPLATE"/{PKGBUILD,fewer-layers.c} "$build"
+cd "$build"
+
+appimage="Plexamp-$version-x86_64.AppImage"
+curl -f# -o "$appimage" "$(jq -r '.platforms["linux-x86_64"].url' <<< "$feed")" || fail 'download failed'
+jq -r '.platforms["linux-x86_64"].signature' <<< "$feed" | base64 -d > "$appimage.minisig"
+
+signed=$(minisign -V -Q -P "$PLEX_KEY" -m "$appimage") || fail "the download is not signed by Plex, not installing it"
+[[ $signed == *"_${version}_"* ]] || fail "the signature is for another version: $signed"
+
+checksum=$(sha256sum "$appimage" | cut -d' ' -f1)
+sed -i "s/^pkgver=.*/pkgver=$version/; s/^pkgrel=.*/pkgrel=1/; s/^sha256sums=('[0-9a-f]*'/sha256sums=('$checksum'/" PKGBUILD
+
+makepkg -f --noconfirm || fail 'the build failed'
+sudo pacman -U --noconfirm "plexamp-$version-1-x86_64.pkg.tar.zst"
+echo "Plexamp $version installed. If it scrolls slowly, check the class names in plexamp/fewer-layers.c"

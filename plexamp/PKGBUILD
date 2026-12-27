@@ -1,0 +1,48 @@
+pkgname=plexamp
+pkgver=5.0.2
+pkgrel=3
+pkgdesc='Plex music player, unpacked and running on system libraries'
+arch=('x86_64')
+url='https://plexamp.com'
+license=('LicenseRef-proprietary')
+depends=('webkit2gtk-4.1' 'gtk3' 'libsoup3' 'libayatana-appindicator' 'jack' 'pipewire-alsa' 'dbus' 'zlib' 'gst-plugins-base' 'gst-plugins-good')
+conflicts=('plexamp-bin' 'plexamp-appimage' 'plexamp-beta-appimage')
+options=(!strip !debug)
+_appimage="Plexamp-$pkgver-x86_64.AppImage"
+source=("https://plexamp.plex.tv/desktop/$_appimage" fewer-layers.c)
+noextract=("$_appimage")
+sha256sums=('9249aec1911c31166111cb2815234600f65abea2d6404ce43f36dd05d421322d'
+            '9abaae761a2c75f2ea6f8ce7117701573b2113b9a4faba610eb3e50198d8858d')
+
+prepare() {
+  rm -rf squashfs-root
+  chmod +x "$_appimage"
+  "./$_appimage" --appimage-extract > /dev/null
+}
+
+build() {
+  gcc $CFLAGS -shared -fPIC -o fewer-layers.so fewer-layers.c $(pkg-config --cflags webkit2gtk-4.1) $LDFLAGS
+}
+
+package() {
+  local root="$srcdir/squashfs-root/usr" app="$pkgdir/opt/plexamp"
+
+  # Only Plexamp's own files. GTK, WebKit and the rest come from Arch.
+  install -Dm755 "$root/bin/Plexamp" "$app/bin/Plexamp"
+  install -Dm644 -t "$app/lib" "$root"/lib/libtreble.so "$root"/lib/libbass*.so
+  install -Dm644 -t "$app/lib/plexamp" "$root"/lib/plexamp/*.so
+  install -Dm644 -t "$pkgdir/usr/lib/Plexamp" "$root/lib/Plexamp/cacert.pem"
+
+  install -Dm644 -t "$app/lib" fewer-layers.so
+
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/plexamp/bin/Plexamp "$pkgdir/usr/bin/plexamp"
+
+  install -Dm644 "$srcdir/squashfs-root/Plexamp.desktop" "$pkgdir/usr/share/applications/Plexamp.desktop"
+  sed -i 's|^Exec=.*|Exec=/usr/bin/plexamp %u|' "$pkgdir/usr/share/applications/Plexamp.desktop"
+
+  local icon
+  for icon in 32x32 128x128 256x256@2; do
+    install -Dm644 "$root/share/icons/hicolor/$icon/apps/Plexamp.png" "$pkgdir/usr/share/icons/hicolor/$icon/apps/Plexamp.png"
+  done
+}

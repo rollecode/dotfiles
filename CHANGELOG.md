@@ -1,3 +1,8 @@
+### 2.96.0: 2026-12-27
+
+* Add native Plexamp package with smooth scrolling
+* Add Plexamp updates to `up`
+
 ### 2.95.1: 2026-12-26
 
 * Fix browser freezing with the terminal tab that opened it
