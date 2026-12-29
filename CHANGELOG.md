@@ -1,3 +1,7 @@
+### 2.96.2: 2026-12-29
+
+* Change agent-filed Linear issue line wording
+
 ### 2.96.0: 2026-12-27
 
 * Add native Plexamp package with smooth scrolling

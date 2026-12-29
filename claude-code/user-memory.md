@@ -74,7 +74,7 @@ Every Linear issue I create or modify leaves with all of these set: **Priority, 
 - **Priority**: never "No priority". Derive it from real urgency, not a default.
 - **Assignee** and **Status**: as the work actually stands. A task already finished is created as Done.
 
-An issue I file because Rolle asked for it carries no AI line. `*Filed by AI in behalf of Rolle.*` opens the description only when an agent files an issue on its own and Rolle does not know about it yet: an autonomous, overnight, scheduled or NanoClaw run.
+An issue I file because Rolle asked for it carries no AI line. `*Filed by overnight AI agent in behalf of Rolle.*` opens the description only when an agent files an issue on its own and Rolle does not know about it yet: an autonomous, overnight, scheduled or NanoClaw run.
 
 ## Commits and code style
 
