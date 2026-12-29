@@ -27,15 +27,15 @@ Hard rules, no exceptions:
 
 ## Leave room for the rest of the machine
 
-Rolle multitasks: many programs and several Claude sessions run at once. Heavy work may and should use the processor and the graphics card, but only the room that is free at that moment. Heavy work is a headless browser, render, video or image batch, big build, full test suite or local model. This goes above any harness advice to run things in parallel.
+Rolle multitasks: many programs and several Claude sessions run at once. Heavy work is a headless browser, render, video or image batch, big build, full test suite or local model. It may use the processor and the graphics card, but only the room that is free at that moment. This goes above any harness advice to run things in parallel.
 
-- Look before every heavy job, never from memory: load, free cores and memory, free graphics memory, what the other sessions and programs are running, and whether a game is on. On Linux `careful-run --status` prints it; on macOS use `uptime` and `memory_pressure`
-- No heavy work while Rolle plays a game, on the processor or the card. Do the light work meanwhile
-- On Linux start heavy jobs only through `careful-run <command>`. It queues the jobs of all sessions so 1 runs at a time, waits for room, sets a hard limit on cores, memory and time, and stops the job if a game starts or memory runs short. `nice` and `taskset` are not enough: the desktop raises browser priority back up
-- 1 browser and 1 page at a time, closed when done. Never go around the queue with parallel jobs or by raising the limits to get through
-- Prefer the graphics card for browser pictures and local models when it has room: `careful-run --gpu`, which wants 1,5 GB of graphics memory free before the start. Chromium needs `--use-angle=gl-egl --ignore-gpu-blocklist` for it. Drawing a page on the processor (`swiftshader`) takes several cores, so it is the fallback. 4 jobs at once on the card took the session down on 22.12.2026
-- Try 1 page or file first, measure the load before and after, and only then run the rest
-- Exit code 75 means there was no room and nothing was run. Do other work and try later; never retry in a loop. Say what is waiting
+- Before a heavy job, look at the machine itself, never from memory. Linux: `vmstat 1 2 | tail -1; free -g; nvidia-smi --query-gpu=memory.free,utilization.gpu --format=csv,noheader; pgrep -ax 'reaper|wineserver|gamescope'`. macOS: `uptime` and `memory_pressure`
+- Start it right away when there is room: at least 25 % of the processor idle (the `id` column), 4 GB of memory free beyond what the job needs, and for a job on the card 1,5 GB of graphics memory free. Size the job to the free cores (`-j`, workers)
+- No heavy work while a game runs (the `pgrep` prints a process). Do the light work meanwhile
+- 1 browser and 1 page at a time, closed when done. 4 jobs at once on the card took the session down on 22.12.2026
+- Prefer the graphics card for browser pictures and local models when it has room. Chromium needs `--use-angle=gl-egl --ignore-gpu-blocklist` for it
+- Try 1 page or file first, look at the load again, then run the rest
+- No room: do other work and look again later, never in a loop. Say what is waiting
 - When Rolle says the machine is slow, stop your own heavy jobs first, by exact PID, then find out why
 
 ## Never guess - always verify

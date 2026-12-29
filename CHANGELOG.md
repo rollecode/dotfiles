@@ -1,3 +1,7 @@
+### 2.96.3: 2026-12-29
+
+* Replace careful-run rule with direct load checks
+
 ### 2.96.2: 2026-12-29
 
 * Change agent-filed Linear issue line wording
