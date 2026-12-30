@@ -1,3 +1,7 @@
+### 2.96.4: 2026-12-30
+
+* Add Super+E for new Atlas window in driftwm
+
 ### 2.96.3: 2026-12-29
 
 * Replace careful-run rule with direct load checks
