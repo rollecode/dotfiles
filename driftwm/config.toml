@@ -124,7 +124,8 @@ animate_paused = false
 "ctrl+alt+g" = "spawn /usr/bin/coucou --shortcut wardrobeToggle"
 # Core binds (override driftwm defaults where they collide).
 "mod+q" = "exec foot"                                      # default was close-window
-"mod+e" = "exec atlas"                                     # file manager, new window
+"mod+a" = "exec atlas"                                     # file manager, new window; default was home-toggle
+"mod+e" = "home-toggle"                                    # moved from mod+a
 "mod+c" = "close-window"                                   # default was center-window
 "mod+shift+c" = "center-window"                            # center-window relocated
 "mod+k" = "spawn dms ipc call spotlight toggle"            # DMS launcher

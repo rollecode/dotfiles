@@ -1,3 +1,7 @@
+### 2.96.5: 2026-12-30
+
+* Change Atlas hotkey to Super+A, go home to Super+E
+
 ### 2.96.4: 2026-12-30
 
 * Add Super+E for new Atlas window in driftwm
