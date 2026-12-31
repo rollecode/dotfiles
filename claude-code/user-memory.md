@@ -99,6 +99,16 @@ An issue I file because Rolle asked for it carries no AI line. `*Filed by overni
 - CHANGELOG.md format: no `#` title, `### x.y.z: YYYY-MM-DD` headings, `*` bullets, newest first. Never add to or reword a released version: new work goes under a new version
 - Never force-push, rewrite history or delete tags without explicit consent for that exact action
 
+## Life changelog
+
+Sessions and NanoClaw's hourly autolog add finished work to the life changelog (`CHANGELOG.md` in the Brain dump vault, under today's `## x.y.z: YYYY-MM-DD`). Every line there:
+
+- Names a repo by its GitHub slug and links it: `[overrun](https://github.com/rollecode/overrun)`, never "Overrun", "Overrun iPhone" or a bare `overrun`. Releases, PRs, issues and plain mentions alike
+- Keeps one repo's work for the day on one line. Before adding, look for that repo's line today and extend it: `Release [overrun](url) 0.26.3 and 0.26.4 with one replay video`, not a second line
+- Links PR and issue numbers to their repo, Linear issues as `Ref: [DEV-123](url)`, meetings to their transcription as `[[voicenotes/<note>|transcription]]`
+- Is English, present tense and short
+- Goes in with the Obsidian MCP `patch-note` (heading = today's heading, `append`), never by rewriting the whole note from an old read
+
 ## Code craft
 
 Adapted from Fabien Sanglard's agent.md, minus what the rules above already cover.

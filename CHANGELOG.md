@@ -1,3 +1,7 @@
+### 2.96.6: 2026-12-31
+
+* Add life changelog repo link rule
+
 ### 2.96.5: 2026-12-30
 
 * Change Atlas hotkey to Super+A, go home to Super+E
