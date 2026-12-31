@@ -1,3 +1,7 @@
+### 2.96.7: 2026-12-31
+
+* Add domain links and short lines rule
+
 ### 2.96.6: 2026-12-31
 
 * Add life changelog repo link rule

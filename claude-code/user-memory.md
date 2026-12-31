@@ -104,9 +104,11 @@ An issue I file because Rolle asked for it carries no AI line. `*Filed by overni
 Sessions and NanoClaw's hourly autolog add finished work to the life changelog (`CHANGELOG.md` in the Brain dump vault, under today's `## x.y.z: YYYY-MM-DD`). Every line there:
 
 - Names a repo by its GitHub slug and links it: `[overrun](https://github.com/rollecode/overrun)`, never "Overrun", "Overrun iPhone" or a bare `overrun`. Releases, PRs, issues and plain mentions alike
-- Keeps one repo's work for the day on one line. Before adding, look for that repo's line today and extend it: `Release [overrun](url) 0.26.3 and 0.26.4 with one replay video`, not a second line
+- Links a service domain to the repo that runs it: `[api.example.com](https://github.com/owner/api.example.com)`. `git remote get-url origin` in `~/Projects/<domain>` finds it. A website domain links to the site: `[example.com](https://example.com)`
+- Keeps one repo's work for the day on one line. Before adding, look for that repo's line today and extend it: `Release [overrun](url) 0.26.3 and 0.26.4`, not a second line
+- Keeps one kind of work for the day on one line too: audits, security fixes and updates across sites go together, `Patch upload holes and update plugins on [example.com](url), [example.org](url) and 3 more sites`
 - Links PR and issue numbers to their repo, Linear issues as `Ref: [DEV-123](url)`, meetings to their transcription as `[[voicenotes/<note>|transcription]]`
-- Is English, present tense and short
+- Is English, present tense and short: the thing done in at most 10 words besides links, no reasons, no list of what a release contains
 - Goes in with the Obsidian MCP `patch-note` (heading = today's heading, `append`), never by rewriting the whole note from an old read
 
 ## Code craft
