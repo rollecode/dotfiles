@@ -93,7 +93,8 @@
     "f4": "project-search.next",
     "shift-f2": "space.rename",
     "shift-f4": "project-search.prev",
-    "cmd-i": "mod.open:new-chat"
+    "cmd-i": "mod.open:new-chat",
+    "cmd-alt-i": "new-chat.continue"
   },
   "layout:asks": {
     "cmd-shift-a": "tabs-asks.toggle"

@@ -1,3 +1,7 @@
+### 2.101.6: 2027-01-02
+
+* Add key to continue a terminal as chat
+
 ### 2.101.5: 2027-01-02
 
 * Add keys for the Violet Herdr layout
