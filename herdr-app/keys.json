@@ -440,5 +440,13 @@
     "ctrl-shift-pageup": "space-folders.prev",
     "ctrl-space shift-n": "space-folders.next",
     "ctrl-space shift-p": "space-folders.prev"
+  },
+  "layout:violet": {
+    "alt-down": "space-folders.next",
+    "alt-up": "space-folders.prev",
+    "ctrl-shift-pagedown": "space-folders.next",
+    "ctrl-shift-pageup": "space-folders.prev",
+    "ctrl-space shift-n": "space-folders.next",
+    "ctrl-space shift-p": "space-folders.prev"
   }
 }

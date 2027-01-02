@@ -1,3 +1,7 @@
+### 2.101.5: 2027-01-02
+
+* Add keys for the Violet Herdr layout
+
 ### 2.101.4: 2027-01-02
 
 * Add herdr-chat and Space Folders keys
