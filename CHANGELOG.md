@@ -1,3 +1,7 @@
+### 2.97.0: 2027-01-02
+
+* Add herdr-core helpers and agent templates
+
 ### 2.96.8: 2027-01-02
 
 * Change launcher from DMS to Switchblade
