@@ -919,7 +919,13 @@ setup_herdr_app() {
         mv "$target" "$target.backup.$(date +%s)"
     fi
     ln -sfn "$dotfiles_dir/herdr-app/keys.json" "$target"
-    print_success "Herdr app keys symlinked"
+    ln -sfn "$dotfiles_dir/herdr-app/sounds" "$HOME/.config/herdr-app/sounds"
+
+    # Alert sounds from rollecode/coucou: finish when done, question when blocked
+    local settings="$HOME/.config/herdr-app/settings.json"
+    [ -f "$settings" ] || echo '{}' > "$settings"
+    jq '.sounds = ((.sounds // {}) + {enabled: true, done: "sounds/done.mp3", blocked: "sounds/blocked.mp3"})' "$settings" > "$settings.tmp" && mv "$settings.tmp" "$settings"
+    print_success "Herdr app keys and sounds set up"
 }
 
 setup_model_backends() {

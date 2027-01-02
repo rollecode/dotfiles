@@ -1,3 +1,7 @@
+### 2.101.0: 2027-01-02
+
+* Add coucou alert sounds to the Herdr app
+
 ### 2.100.1: 2027-01-02
 
 * Change bare tmux to open an hc agent
