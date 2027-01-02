@@ -2,7 +2,7 @@
 # detaches as before. hc itself only allows a single ctrl chord (ctrl+\).
 
 # ha NAME: open hc terminals NAME and NAME-* as the tabs of tmux session
-# hc-NAME, like tmux attach -t NAME did. Works from inside tmux too.
+# hc-NAME, like command tmux attach -t NAME did. Works from inside tmux too.
 ha() {
   if [ -z "$1" ]; then
     hc ls --table
@@ -13,21 +13,21 @@ ha() {
   local s="hc-$1" t hc_bin
   hc_bin=$(command -v hc) || return 1
   for t in $(hc ls --json | jq -r --arg n "$1" '.terminals[].name // empty | select(. == $n or startswith($n + "-"))'); do
-    if ! tmux has-session -t "=$s" 2>/dev/null; then
-      tmux new-session -d -s "$s" -n "$t" "$hc_bin attach $t"
-    elif ! tmux list-windows -t "=$s" -F '#W' | grep -qx "$t"; then
-      tmux new-window -d -t "=$s:" -n "$t" "$hc_bin attach $t"
+    if ! command tmux has-session -t "=$s" 2>/dev/null; then
+      command tmux new-session -d -s "$s" -n "$t" "$hc_bin attach $t"
+    elif ! command tmux list-windows -t "=$s" -F '#W' | grep -qx "$t"; then
+      command tmux new-window -d -t "=$s:" -n "$t" "$hc_bin attach $t"
     fi
   done
 
-  if ! tmux has-session -t "=$s" 2>/dev/null; then
+  if ! command tmux has-session -t "=$s" 2>/dev/null; then
     echo "No hc terminal named $1" >&2
     return 1
   fi
   if [ -n "$TMUX" ]; then
-    tmux switch-client -t "=$s"
+    command tmux switch-client -t "=$s"
   else
-    tmux attach -t "=$s"
+    command tmux attach -t "=$s"
   fi
 }
 
@@ -42,5 +42,59 @@ hn() {
   fi
 
   line=$(printf '%q ' "$@")
+  hc rm "$name" >/dev/null 2>&1
   hc run --bg --keep --name "$name" >/dev/null && hc send "$name" "$line" >/dev/null && ha "$name"
+}
+
+# hc has a terminal NAME or NAME-*
+_hc_has() {
+  hc ls --json | jq -e --arg n "$1" '[.terminals[].name // empty | select(. == $n or startswith($n + "-"))] | length > 0' >/dev/null
+}
+
+# The value after FLAG (-t or -s) in the arguments, "" if none
+_hc_flag() {
+  local flag=$1 prev=""
+  shift
+  for a in "$@"; do
+    if [ "$prev" = "$flag" ]; then
+      echo "$a"
+      return
+    fi
+    prev=$a
+  done
+}
+
+# Keep tmux muscle memory: attach, new and ls reach the hc terminals. Anything
+# else, or a name hc does not know, goes to tmux as before.
+tmux() {
+  local name
+  case "$1" in
+    a|at|attach|attach-session)
+      name=$(_hc_flag -t "$@")
+      if [ -n "$name" ] && _hc_has "$name"; then
+        ha "$name"
+        return
+      fi
+      ;;
+    new|new-session)
+      name=$(_hc_flag -s "$@")
+      if [ -n "$name" ] && [ $# -eq 3 ]; then
+        if ! _hc_has "$name"; then
+          hc rm "$name" >/dev/null 2>&1
+          hc run --bg --keep --name "$name" >/dev/null
+        fi
+        ha "$name"
+        return
+      fi
+      ;;
+    ls|list-sessions)
+      if [ $# -eq 1 ]; then
+        command tmux ls 2>/dev/null
+        echo
+        hc ls --table
+        return
+      fi
+      ;;
+  esac
+  command tmux "$@"
 }

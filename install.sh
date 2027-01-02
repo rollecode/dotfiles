@@ -578,7 +578,7 @@ setup_systemd_user_services() {
 
     # The tmux-layout and claude-idle-close units and Claude sessions run these from ~/.local/bin
     mkdir -p "$HOME/.local/bin"
-    for f in tmux-layout-save tmux-layout-restore claude-idle-close careful-run xdg-open; do
+    for f in tmux-layout-save tmux-layout-restore claude-idle-close careful-run xdg-open hc-tab; do
         ln -sfn "$dotfiles_dir/bin/$f" "$HOME/.local/bin/$f"
     done
 

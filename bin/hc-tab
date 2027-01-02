@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# ctrl+a c in an hc-NAME view: a new kept hc shell NAME-N in the current tab's
+# folder, opened as a new tab. Run by tmux, so hc needs its full path.
+set -euo pipefail
+
+HC=$(command -v hc || echo "$HOME/.local/bin/hc")
+session=$1
+base=${session#hc-}
+current=$(tmux display-message -p -t "=$session:" '#W')
+cwd=$("$HC" get "$current" | jq -r '.foreground.cwd // .cwd')
+
+n=1
+while "$HC" get "$base-$n" >/dev/null 2>&1; do
+  n=$((n + 1))
+done
+
+"$HC" run --bg --keep --name "$base-$n" --cwd "$cwd" >/dev/null
+tmux new-window -t "=$session:" -n "$base-$n" "$HC attach $base-$n"

@@ -1,3 +1,7 @@
+### 2.99.0: 2027-01-02
+
+* Add tmux commands and ctrl+a c for hc agents
+
 ### 2.98.6: 2027-01-02
 
 * Change hn to work in zsh
