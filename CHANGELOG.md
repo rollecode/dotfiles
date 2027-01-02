@@ -1,3 +1,7 @@
+### 2.101.3: 2027-01-02
+
+* Add Cockpit layout keys to Herdr app
+
 ### 2.101.2: 2027-01-02
 
 * Remove over9k Herdr keys
