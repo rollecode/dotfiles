@@ -1,3 +1,7 @@
+### 2.101.4: 2027-01-02
+
+* Add herdr-chat and Space Folders keys
+
 ### 2.101.3: 2027-01-02
 
 * Add Cockpit layout keys to Herdr app
