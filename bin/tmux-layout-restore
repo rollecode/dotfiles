@@ -4,9 +4,10 @@ with its claude, agy or ssh running again. With --windows, also put each one's f
 back where it was on the canvas.
 
 claude and agy resume the conversation they had open, claude under the same
-CLAUDE_CONFIG_DIR (cw, claudepersonal). A tab with nothing to resume is left
-out, and a session with no tabs left is not recreated empty. A tab closed by
-claude-idle-close gets its resume command typed in, not run. Existing sessions are never touched.
+CLAUDE_CONFIG_DIR (cw, claudepersonal). Every tab comes back: any other program
+is typed in waiting for Enter, a shell stays a shell in its folder. A tab
+closed by claude-idle-close gets its resume command typed in, not run.
+Existing sessions are never touched.
 """
 import importlib.machinery
 import importlib.util
@@ -20,6 +21,7 @@ import time
 STATE = os.path.expanduser("~/.local/state/tmux-restore/layout.json")
 CLAUDE_IDS = os.path.expanduser("~/.local/state/tmux-restore/claude")
 RELAUNCH = {"claude", "agy", "ssh"}
+SHELLS = {"bash", "fish", "sh", "zsh"}
 RESUME_FLAGS = {"-r", "--resume", "--conversation"}
 CONTINUE_FLAGS = {"-c", "--continue"}
 WINDOWS_FLAG = "--windows"
@@ -129,21 +131,34 @@ def launch_command(session, tab, first_claude):
     return line
 
 
+def tab_plan(session, tab, first_claude):
+    """(command, run it): agents with a conversation and ssh run, anything else
+    waits for Enter, and a shell tab gets no command."""
+    if tab.get("parked"):
+        return tab["parked"], False
+    command = launch_command(session, tab, first_claude)
+    if command:
+        return command, True
+    if tab.get("cmd") in SHELLS or not tab.get("argv"):
+        return "", False
+    line = shlex.join(tab["argv"])
+    if tab.get("config_dir"):
+        line = "CLAUDE_CONFIG_DIR=%s %s" % (shlex.quote(tab["config_dir"]), line)
+    return line, False
+
+
 def tabs_of(entry):
     """Snapshots from before tabs were saved hold one tab at the top level."""
     return entry.get("tabs") or [dict(entry, window=1, name="")]
 
 
 def recreate(name, entry):
-    first_claude, runnable = True, []
-    for tab in sorted(tabs_of(entry), key=lambda t: t.get("window", 0)):
-        command = tab.get("parked") or launch_command(name, tab, first_claude)
+    first_claude = True
+    tabs = sorted(tabs_of(entry), key=lambda t: t.get("window", 0))
+    for i, tab in enumerate(tabs):
+        command, run = tab_plan(name, tab, first_claude)
         if tab.get("cmd") == "claude":
             first_claude = False
-        if command:
-            runnable.append((tab, command))
-
-    for i, (tab, command) in enumerate(runnable):
         new = (["tmux", "new-session", "-d", "-s", name] if i == 0
                else ["tmux", "new-window", "-d", "-t", "=%s:" % name])
         new += ["-P", "-F", "#{pane_id}", "-c", tab.get("cwd") or os.path.expanduser("~")]
@@ -151,15 +166,18 @@ def recreate(name, entry):
             new += ["-n", tab["name"]]
         pane = subprocess.run(new, capture_output=True, text=True).stdout.strip()
         if not pane:
-            print("  %s: could not create tab for %s" % (name, command))
+            print("  %s: could not create tab for %s" % (name, command or "a shell"))
+            continue
+        if not command:
+            print("  %s recreated: a shell" % name)
             continue
         # Typed into the interactive shell so it gets the full login env.
         subprocess.run(["tmux", "send-keys", "-t", pane, "-l", command])
         if tab.get("parked"):
             subprocess.run(["tmux", "set-option", "-p", "-t", pane, "@claude_resume", command])
-            continue
-        subprocess.run(["tmux", "send-keys", "-t", pane, "Enter"])
-        print("  %s recreated: %s" % (name, command))
+        if run:
+            subprocess.run(["tmux", "send-keys", "-t", pane, "Enter"])
+        print("  %s recreated: %s%s" % (name, command, "" if run else " (waits for Enter)"))
 
 
 def load(name):
@@ -181,18 +199,17 @@ def restore_hc(saved):
         name, t = tab["name"], live.get(tab["name"])
         if t and t["cmd"] not in hca.SHELLS:
             continue                             # still running
-        command = tab.get("parked") or launch_command(name, tab, False)
-        if not command:
-            continue
+        command, run = tab_plan(name, tab, False)
         if not t and not hca.open_shell(name, tab.get("cwd") or os.path.expanduser("~")):
             print("  hc %s: could not open a shell" % name)
             continue
         if tab.get("parked"):
             hca.park(name, command)
-            hca.prefill(name, command)
-        else:
+        if command and run:
             hca.run(name, command)
-        print("  hc %s recreated: %s" % (name, command))
+        elif command:
+            hca.prefill(name, command)
+        print("  hc %s recreated: %s%s" % (name, command or "a shell", "" if run else " (waits for Enter)"))
 
 
 def main():
@@ -204,7 +221,6 @@ def main():
 
     placed = payload.get("windows", [])
 
-    # Only tabs with something to run come back, never as empty shells.
     for entry in placed + payload.get("detached", []):
         if entry["session"] not in have:
             recreate(entry["session"], entry)

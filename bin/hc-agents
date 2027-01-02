@@ -35,6 +35,16 @@ def start_core():
                    capture_output=True, timeout=30)
 
 
+def boot_id():
+    return open("/proc/sys/kernel/random/boot_id").read().strip()
+
+
+def core_id():
+    """This boot's running core, so a restart or reboot is told apart."""
+    status = hc("server", "status")
+    return "%s:%s" % (boot_id(), status["pid"]) if status and status.get("pid") else None
+
+
 def terminals():
     """Named live terminals with their foreground program, or None without hc."""
     listing = hc("ls")

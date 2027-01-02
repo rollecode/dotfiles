@@ -19,4 +19,13 @@ assert lc("nobody", "claude", ["claude", "--resume"]) is None
 assert lc("srv", "ssh", ["ssh", "-p", "2222", "example.com"]) == "ssh -p 2222 example.com"
 assert lc("m", "sudo", ["sudo", "su", "mastodon"]) is None
 assert lc("m", "bash", []) is None
+
+def plan(cmd, argv, **tab): return r.tab_plan("nobody", dict(tab, cmd=cmd, argv=argv), False)
+
+assert plan("claude", ["claude", "--resume", "x"]) == ("claude --resume x", True)
+assert plan("claude", ["sudo", "su", "mastodon"]) == ("sudo su mastodon", False)
+assert plan("claude", ["claude"], config_dir="/c") == ("CLAUDE_CONFIG_DIR=/c claude", False)
+assert plan("npm", ["npm", "run", "dev"]) == ("npm run dev", False)
+assert plan("bash", ["-bash"]) == ("", False)
+assert plan("claude", ["claude"], parked="claude --resume y") == ("claude --resume y", False)
 print("ok")

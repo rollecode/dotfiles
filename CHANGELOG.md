@@ -1,3 +1,7 @@
+### 2.98.1: 2027-01-02
+
+* Fix restore dropping tmux sessions you did not end
+
 ### 2.98.0: 2027-01-02
 
 * Add hc agents to login restore and idle close

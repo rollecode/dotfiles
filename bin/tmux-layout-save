@@ -118,19 +118,44 @@ def tmux_sessions():
 
 
 def hc_agents(prev):
-    """Agents in hc terminals, and terminals idle-closed there. Without hc, or
-    before the login restore has typed the agents back in, the last list stays."""
+    """Agents in hc terminals and terminals idle-closed there, plus saved ones
+    you did not end (see hc_carried_over). Without hc the last list stays."""
     hca = load("hc-agents")
     found = hca.terminals()
+    core = hca.core_id()
+    if found is None or not core:
+        return prev.get("hc", [])
     tabs = []
-    for t in found or []:
+    for t in found:
         if t["cmd"] in hca.AGENTS:
             if t["parked"]:
                 hca.unpark(t["name"])
-            tabs.append(dict(program_info(t["cmd"], t["pid"]), name=t["name"], cwd=t["cwd"], cmd=t["cmd"]))
+            tabs.append(dict(program_info(t["cmd"], t["pid"]), name=t["name"], cwd=t["cwd"],
+                             cmd=t["cmd"], core=core))
         elif t["parked"]:
-            tabs.append({"name": t["name"], "cwd": t["cwd"], "cmd": t["cmd"], "parked": t["parked"]})
-    return tabs or prev.get("hc", [])
+            tabs.append({"name": t["name"], "cwd": t["cwd"], "cmd": t["cmd"],
+                         "parked": t["parked"], "core": core})
+    return tabs + hc_carried_over(prev, {t["name"] for t in tabs}, core)
+
+
+def hc_carried_over(prev, current, core):
+    """Saved agents to keep: gone with a core restart or reboot, or not typed
+    back in yet. One last seen in this same core and gone now, you ended."""
+    return [t for t in prev.get("hc", []) if t["name"] not in current and t.get("core") != core]
+
+
+def tmux_server():
+    """This boot's running tmux server, or None without one."""
+    pid = sh("tmux", "list-sessions", "-F", "#{pid}").split()
+    return "%s:%s" % (open("/proc/sys/kernel/random/boot_id").read().strip(), pid[0]) if pid else None
+
+
+def carried_over(prev, sessions, server):
+    """Saved sessions to keep although tmux has them not: lost with a server
+    (reboot, crash) or not brought back. One last seen in this same server and
+    gone now, you exited or killed."""
+    return [e for e in prev.get("windows", []) + prev.get("detached", [])
+            if e["session"] not in sessions and (not server or e.get("server") != server)]
 
 
 def load(name):
@@ -182,10 +207,8 @@ def driftwm_windows():
 def main():
     prev = previous()
     sessions = tmux_sessions()
+    server = tmux_server()
     agents = hc_agents(prev)
-    if not sessions and not agents:
-        print("tmux-layout-save: no tmux sessions or hc agents, nothing to record", file=sys.stderr)
-        return 0
 
     placed = {}
     for w in driftwm_windows():
@@ -206,20 +229,23 @@ def main():
 
     payload = {"windows": [], "detached": [], "hc": agents}
     for name, info in sorted(sessions.items()):
-        entry = {"session": name, "tabs": info}
+        entry = {"session": name, "tabs": info, "server": server}
         if name in placed:
             entry.update(placed[name])
             payload["windows"].append(entry)
         else:
             payload["detached"].append(entry)
+    kept = carried_over(prev, sessions, server)
+    for entry in kept:
+        payload["windows" if entry.get("position") else "detached"].append(entry)
 
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     tmp = STATE + ".tmp"
     with open(tmp, "w") as fh:
         json.dump(payload, fh, indent=2)
     os.replace(tmp, STATE)
-    print("tmux-layout-save: %d placed, %d detached, %d in hc -> %s"
-          % (len(payload["windows"]), len(payload["detached"]), len(agents), STATE))
+    print("tmux-layout-save: %d placed, %d detached (%d not running), %d in hc -> %s"
+          % (len(payload["windows"]), len(payload["detached"]), len(kept), len(agents), STATE))
     return 0
 
 
