@@ -1,3 +1,7 @@
+### 2.99.2: 2027-01-02
+
+* Show new hc agents in the Herdr app
+
 ### 2.99.1: 2027-01-02
 
 * Fix ctrl+a c permission denied

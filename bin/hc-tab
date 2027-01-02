@@ -14,5 +14,5 @@ while "$HC" get "$base-$n" >/dev/null 2>&1; do
   n=$((n + 1))
 done
 
-"$HC" run --bg --keep --name "$base-$n" --cwd "$cwd" >/dev/null
+"$HC" run --bg --keep --name "$base-$n" --cwd "$cwd" --label "herdr.space=$base" --label "herdr.tab=$base-$n" >/dev/null
 tmux new-window -t "=$session:" -n "$base-$n" "$HC attach $base-$n"

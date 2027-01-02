@@ -43,7 +43,12 @@ hn() {
 
   line=$(printf '%q ' "$@")
   hc rm "$name" >/dev/null 2>&1
-  hc run --bg --keep --name "$name" >/dev/null && hc send "$name" "$line" >/dev/null && ha "$name"
+  hc run --bg --keep --name "$name" $(_hc_labels "$name") >/dev/null && hc send "$name" "$line" >/dev/null && ha "$name"
+}
+
+# Labels that put terminal NAME in the Herdr app: space NAME without -N, tab NAME
+_hc_labels() {
+  echo "--label herdr.space=${1%-[0-9]*} --label herdr.tab=$1"
 }
 
 # hc has a terminal NAME or NAME-*
@@ -81,7 +86,7 @@ tmux() {
       if [ -n "$name" ] && [ $# -eq 3 ]; then
         if ! _hc_has "$name"; then
           hc rm "$name" >/dev/null 2>&1
-          hc run --bg --keep --name "$name" >/dev/null
+          hc run --bg --keep --name "$name" $(_hc_labels "$name") >/dev/null
         fi
         ha "$name"
         return
