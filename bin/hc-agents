@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""herdr-core (hc) terminals for tmux-layout-save, tmux-layout-restore and
+claude-idle-close. Agents run in kept shells (hn in herdr/hc.sh), so an agent
+that is closed or lost can be typed back into its shell.
+"""
+import json
+import os
+import shlex
+import shutil
+import subprocess
+
+SHELLS = {"bash", "fish", "sh", "zsh"}
+AGENTS = {"claude", "agy"}
+PARKED = "claude_resume"
+# systemd units run without ~/.local/bin on PATH
+HC = shutil.which("hc") or os.path.expanduser("~/.local/bin/hc")
+
+
+def hc(*args):
+    """hc's answer, or None when hc or its core is not there."""
+    try:
+        r = subprocess.run([HC, *args, "--json"], capture_output=True, text=True, timeout=20)
+    except Exception:
+        return None
+    if r.returncode != 0:
+        return None
+    try:
+        return json.loads(r.stdout)
+    except ValueError:
+        return None
+
+
+def start_core():
+    subprocess.run([os.path.join(os.path.dirname(HC), "herdr-core"), "server", "start"],
+                   capture_output=True, timeout=30)
+
+
+def terminals():
+    """Named live terminals with their foreground program, or None without hc."""
+    listing = hc("ls")
+    if listing is None:
+        return None
+    found = []
+    for t in listing.get("terminals", []):
+        if not t.get("name"):
+            continue
+        info = hc("get", t["name"])
+        if not info:
+            continue
+        fg = info.get("foreground") or {}
+        found.append({"name": t["name"], "cwd": fg.get("cwd") or info.get("cwd"),
+                      "cmd": fg.get("name") or "", "pid": str(fg.get("pid") or ""),
+                      "shell": info.get("argv", [""])[0].rsplit("/", 1)[-1] in SHELLS,
+                      "parked": (info.get("labels") or {}).get(PARKED, "")})
+    return found
+
+
+def screen(name):
+    answer = hc("read", name)
+    return (answer or {}).get("text", "")
+
+
+def park(name, command):
+    hc("label", name, "%s=%s" % (PARKED, command))
+
+
+def unpark(name):
+    hc("label", name, PARKED + "=")
+
+
+def open_shell(name, cwd):
+    """A kept shell named name: hc brings it back after a reboot or core restart."""
+    hc("rm", name)
+    return hc("run", "--bg", "--keep", "--name", name, "--cwd", cwd) is not None
+
+
+def run(name, command):
+    return hc("send", name, command) is not None
+
+
+def prefill(name, command):
+    """Leave command on the shell's line, waiting for Enter."""
+    line = "clear; read -e -i %s -p '' c && history -s \"$c\" && eval \"$c\"" % shlex.quote(command)
+    return run(name, line)
+
+
+if __name__ == "__main__":
+    line = "read -e -i %s" % shlex.quote("CLAUDE_CONFIG_DIR=/x claude --resume 'a b'")
+    assert shlex.split(line)[3] == "CLAUDE_CONFIG_DIR=/x claude --resume 'a b'"
+    print("ok")

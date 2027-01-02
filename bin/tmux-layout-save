@@ -6,6 +6,8 @@ which is the only link between a tmux session and its window.
 
 Written on shutdown by tmux-layout.service; replayed by tmux-layout-restore.
 """
+import importlib.machinery
+import importlib.util
 import json
 import os
 import subprocess
@@ -73,7 +75,10 @@ def agy_conversation(pid):
 
 
 def pane_info(cmd, pane_pid):
-    pid = foreground_pid(pane_pid)
+    return program_info(cmd, foreground_pid(pane_pid))
+
+
+def program_info(cmd, pid):
     info = {"argv": proc_argv(pid) if pid else [], "config_dir": "", "resume": ""}
     if not pid:
         return info
@@ -112,6 +117,37 @@ def tmux_sessions():
     return sessions
 
 
+def hc_agents(prev):
+    """Agents in hc terminals, and terminals idle-closed there. Without hc, or
+    before the login restore has typed the agents back in, the last list stays."""
+    hca = load("hc-agents")
+    found = hca.terminals()
+    tabs = []
+    for t in found or []:
+        if t["cmd"] in hca.AGENTS:
+            if t["parked"]:
+                hca.unpark(t["name"])
+            tabs.append(dict(program_info(t["cmd"], t["pid"]), name=t["name"], cwd=t["cwd"], cmd=t["cmd"]))
+        elif t["parked"]:
+            tabs.append({"name": t["name"], "cwd": t["cwd"], "cmd": t["cmd"], "parked": t["parked"]})
+    return tabs or prev.get("hc", [])
+
+
+def load(name):
+    path = os.path.join(os.path.dirname(os.path.realpath(__file__)), name)
+    loader = importlib.machinery.SourceFileLoader(name.replace("-", "_"), path)
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+    loader.exec_module(module)
+    return module
+
+
+def previous():
+    try:
+        return json.load(open(STATE))
+    except Exception:
+        return {}
+
+
 def driftwm_windows():
     env = dict(os.environ)
     env.setdefault("XDG_RUNTIME_DIR", "/run/user/%d" % os.getuid())
@@ -144,9 +180,11 @@ def driftwm_windows():
 
 
 def main():
+    prev = previous()
     sessions = tmux_sessions()
-    if not sessions:
-        print("tmux-layout-save: no tmux sessions, nothing to record", file=sys.stderr)
+    agents = hc_agents(prev)
+    if not sessions and not agents:
+        print("tmux-layout-save: no tmux sessions or hc agents, nothing to record", file=sys.stderr)
         return 0
 
     placed = {}
@@ -160,7 +198,7 @@ def main():
         if name in sessions and name not in placed:
             placed[name] = {"position": w.get("position"), "size": w.get("size")}
 
-    payload = {"windows": [], "detached": []}
+    payload = {"windows": [], "detached": [], "hc": agents}
     for name, info in sorted(sessions.items()):
         entry = {"session": name, "tabs": info}
         if name in placed:
@@ -172,11 +210,7 @@ def main():
     # Never trade a snapshot that has geometry for one that has none. A save
     # racing compositor teardown sees no windows at all, and silently writing
     # that would destroy the only copy of the layout it exists to preserve.
-    if not payload["windows"] and os.path.exists(STATE):
-        try:
-            prev = json.load(open(STATE))
-        except Exception:
-            prev = {}
+    if not payload["windows"] and sessions:
         if prev.get("windows"):
             print("tmux-layout-save: no windows visible, keeping the previous "
                   "snapshot (%d placed)" % len(prev["windows"]), file=sys.stderr)
@@ -187,8 +221,8 @@ def main():
     with open(tmp, "w") as fh:
         json.dump(payload, fh, indent=2)
     os.replace(tmp, STATE)
-    print("tmux-layout-save: %d placed, %d detached -> %s"
-          % (len(payload["windows"]), len(payload["detached"]), STATE))
+    print("tmux-layout-save: %d placed, %d detached, %d in hc -> %s"
+          % (len(payload["windows"]), len(payload["detached"]), len(agents), STATE))
     return 0
 
 

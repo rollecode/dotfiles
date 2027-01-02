@@ -8,6 +8,8 @@ CLAUDE_CONFIG_DIR (cw, claudepersonal). A tab with nothing to resume is left
 out, and a session with no tabs left is not recreated empty. A tab closed by
 claude-idle-close gets its resume command typed in, not run. Existing sessions are never touched.
 """
+import importlib.machinery
+import importlib.util
 import json
 import os
 import shlex
@@ -160,6 +162,39 @@ def recreate(name, entry):
         print("  %s recreated: %s" % (name, command))
 
 
+def load(name):
+    path = os.path.join(os.path.dirname(os.path.realpath(__file__)), name)
+    loader = importlib.machinery.SourceFileLoader(name.replace("-", "_"), path)
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+    loader.exec_module(module)
+    return module
+
+
+def restore_hc(saved):
+    """Agents that ran in hc come back in their kept shells, typed in like tabs."""
+    if not saved:
+        return
+    hca = load("hc-agents")
+    hca.start_core()
+    live = {t["name"]: t for t in hca.terminals() or []}
+    for tab in saved:
+        name, t = tab["name"], live.get(tab["name"])
+        if t and t["cmd"] not in hca.SHELLS:
+            continue                             # still running
+        command = tab.get("parked") or launch_command(name, tab, False)
+        if not command:
+            continue
+        if not t and not hca.open_shell(name, tab.get("cwd") or os.path.expanduser("~")):
+            print("  hc %s: could not open a shell" % name)
+            continue
+        if tab.get("parked"):
+            hca.park(name, command)
+            hca.prefill(name, command)
+        else:
+            hca.run(name, command)
+        print("  hc %s recreated: %s" % (name, command))
+
+
 def main():
     if not os.path.exists(STATE):
         print("tmux-layout-restore: nothing saved at %s" % STATE, file=sys.stderr)
@@ -173,6 +208,8 @@ def main():
     for entry in placed + payload.get("detached", []):
         if entry["session"] not in have:
             recreate(entry["session"], entry)
+
+    restore_hc(payload.get("hc", []))
 
     # Windows only on request: the login restore opens none.
     if WINDOWS_FLAG not in sys.argv[1:]:

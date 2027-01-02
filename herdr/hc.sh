@@ -11,13 +11,16 @@ ha() {
   tmux new-session -A -s "hc-$1" "hc attach $1"
 }
 
-# hn NAME [COMMAND...]: start COMMAND (default claude) here as NAME, then attach
+# hn NAME [COMMAND...]: a kept shell here named NAME running COMMAND (default
+# claude), then attach. The shell stays when the agent exits, so the idle close
+# and the login restore can type it back in.
 hn() {
-  local name=$1
+  local name=$1 line
   shift
   if [ $# -eq 0 ]; then
     set -- claude
   fi
 
-  hc run --bg --name "$name" "$@" >/dev/null && ha "$name"
+  printf -v line '%q ' "$@"
+  hc run --bg --keep --name "$name" >/dev/null && hc send "$name" "$line" >/dev/null && ha "$name"
 }
