@@ -1,3 +1,7 @@
+### 2.99.1: 2027-01-02
+
+* Fix ctrl+a c permission denied
+
 ### 2.99.0: 2027-01-02
 
 * Add tmux commands and ctrl+a c for hc agents
