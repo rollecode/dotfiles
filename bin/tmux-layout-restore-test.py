@@ -28,4 +28,8 @@ assert plan("claude", ["claude"], config_dir="/c") == ("CLAUDE_CONFIG_DIR=/c cla
 assert plan("npm", ["npm", "run", "dev"]) == ("npm run dev", False)
 assert plan("bash", ["-bash"]) == ("", False)
 assert plan("claude", ["claude"], parked="claude --resume y") == ("claude --resume y", False)
+
+sudo = ("sudo su mastodon -c 'cd /opt/mastodon && bash -ic '\"'\"'claude --resume x'\"'\"'; exec bash'", True)
+assert plan("claude", ["claude", "--resume"], resume="x", run_as="mastodon", run_cwd="/opt/mastodon") == sudo
+assert plan("claude", ["claude", "--resume"], run_as="mastodon", run_cwd="/opt/mastodon")[1] is False
 print("ok")

@@ -1,3 +1,7 @@
+### 2.98.2: 2027-01-02
+
+* Fix restore of agents run through sudo su
+
 ### 2.98.1: 2027-01-02
 
 * Fix restore dropping tmux sessions you did not end

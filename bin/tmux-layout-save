@@ -10,6 +10,7 @@ import importlib.machinery
 import importlib.util
 import json
 import os
+import pwd
 import subprocess
 import sys
 
@@ -75,7 +76,45 @@ def agy_conversation(pid):
 
 
 def pane_info(cmd, pane_pid):
-    return program_info(cmd, foreground_pid(pane_pid))
+    pid = foreground_pid(pane_pid)
+    agent = descendant(pid, cmd) if pid and cmd in ("claude", "agy") else ""
+    if agent and agent != pid:
+        other = as_other_user(cmd, agent)
+        if other:
+            return other
+    return program_info(cmd, pid)
+
+
+def descendant(pid, comm):
+    """First process named comm at or under pid."""
+    todo = [pid]
+    while todo:
+        p = todo.pop(0)
+        try:
+            if open("/proc/%s/comm" % p).read().strip() == comm:
+                return p
+        except OSError:
+            pass
+        todo += sh("pgrep", "-P", p).split()
+    return ""
+
+
+def as_other_user(cmd, pid):
+    """An agent started through sudo su runs as another user, whose folder and
+    conversation only root can read, so sudo -n reads them. None for our own."""
+    uid = os.stat("/proc/%s" % pid).st_uid
+    if uid == os.getuid():
+        return None
+    user = pwd.getpwuid(uid)
+    info = {"argv": proc_argv(pid), "config_dir": "", "resume": "", "run_as": user.pw_name,
+            "run_cwd": sh("sudo", "-n", "readlink", "/proc/%s/cwd" % pid).strip()}
+    if cmd == "claude":
+        record = sh("sudo", "-n", "cat", os.path.join(user.pw_dir, ".claude", "sessions", "%s.json" % pid))
+        try:
+            info["resume"] = json.loads(record).get("sessionId") or ""
+        except ValueError:
+            pass
+    return info
 
 
 def program_info(cmd, pid):

@@ -136,15 +136,26 @@ def tab_plan(session, tab, first_claude):
     waits for Enter, and a shell tab gets no command."""
     if tab.get("parked"):
         return tab["parked"], False
-    command = launch_command(session, tab, first_claude)
-    if command:
-        return command, True
-    if tab.get("cmd") in SHELLS or not tab.get("argv"):
-        return "", False
-    line = shlex.join(tab["argv"])
-    if tab.get("config_dir"):
-        line = "CLAUDE_CONFIG_DIR=%s %s" % (shlex.quote(tab["config_dir"]), line)
-    return line, False
+    command = launch_command(session, tab, first_claude and not tab.get("run_as"))
+    run = bool(command)
+    if not command:
+        if tab.get("cmd") in SHELLS or not tab.get("argv"):
+            return "", False
+        command = shlex.join(tab["argv"])
+        if tab.get("config_dir"):
+            command = "CLAUDE_CONFIG_DIR=%s %s" % (shlex.quote(tab["config_dir"]), command)
+    if tab.get("run_as"):
+        command = as_user(tab, command)
+    return command, run
+
+
+def as_user(tab, line):
+    """The agent ran as another user (sudo su mastodon): back as that user, in
+    its folder, with that user's shell left when it exits."""
+    script = "%s; exec bash" % shlex.join(["bash", "-ic", line])
+    if tab.get("run_cwd"):
+        script = "cd %s && %s" % (shlex.quote(tab["run_cwd"]), script)
+    return shlex.join(["sudo", "su", tab["run_as"], "-c", script])
 
 
 def tabs_of(entry):
