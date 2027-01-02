@@ -198,6 +198,12 @@ def main():
         if name in sessions and name not in placed:
             placed[name] = {"position": w.get("position"), "size": w.get("size")}
 
+    # No window seen (compositor teardown, or nobody at the screen): keep each
+    # session's last known place so the geometry survives, refresh the rest.
+    if not placed:
+        placed = {w["session"]: {"position": w.get("position"), "size": w.get("size")}
+                  for w in prev.get("windows", []) if w["session"] in sessions}
+
     payload = {"windows": [], "detached": [], "hc": agents}
     for name, info in sorted(sessions.items()):
         entry = {"session": name, "tabs": info}
@@ -206,15 +212,6 @@ def main():
             payload["windows"].append(entry)
         else:
             payload["detached"].append(entry)
-
-    # Never trade a snapshot that has geometry for one that has none. A save
-    # racing compositor teardown sees no windows at all, and silently writing
-    # that would destroy the only copy of the layout it exists to preserve.
-    if not payload["windows"] and sessions:
-        if prev.get("windows"):
-            print("tmux-layout-save: no windows visible, keeping the previous "
-                  "snapshot (%d placed)" % len(prev["windows"]), file=sys.stderr)
-            return 0
 
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     tmp = STATE + ".tmp"
