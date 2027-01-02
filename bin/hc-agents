@@ -4,6 +4,7 @@ claude-idle-close. Agents run in kept shells (hn in herdr/hc.sh), so an agent
 that is closed or lost can be typed back into its shell.
 """
 import json
+import re
 import os
 import shlex
 import shutil
@@ -101,7 +102,9 @@ def unpark(name):
 def open_shell(name, cwd):
     """A kept shell named name: hc brings it back after a reboot or core restart."""
     hc("rm", name)
-    return hc("run", "--bg", "--keep", "--name", name, "--cwd", cwd) is not None
+    space = re.sub(r"-[0-9]+$", "", name)
+    labels = ["--label", "herdr.space=" + space, "--label", "herdr.tab=" + name]
+    return hc("run", "--bg", "--keep", "--name", name, "--cwd", cwd, *labels) is not None
 
 
 def run(name, command):

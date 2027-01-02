@@ -1,3 +1,7 @@
+### 2.99.3: 2027-01-02
+
+* Fix restored hc agents missing from Herdr app
+
 ### 2.99.2: 2027-01-02
 
 * Show new hc agents in the Herdr app
