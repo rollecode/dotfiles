@@ -1,3 +1,7 @@
+### 2.101.7: 2027-01-02
+
+* Add Flockbook keys to Herdr app
+
 ### 2.101.6: 2027-01-02
 
 * Add key to continue a terminal as chat

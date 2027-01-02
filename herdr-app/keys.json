@@ -31,6 +31,7 @@
     "cmd-alt-]": "space.next",
     "cmd-alt-down": "pane.go:down",
     "cmd-alt-h": "app.hide_others",
+    "cmd-alt-i": "new-chat.continue",
     "cmd-alt-left": "pane.go:left",
     "cmd-alt-p": "mark-agents-unread.next-attention",
     "cmd-alt-right": "pane.go:right",
@@ -42,6 +43,7 @@
     "cmd-b": "layout.toggle:sidebar",
     "cmd-d": "pane.split:right",
     "cmd-h": "app.hide",
+    "cmd-i": "mod.open:new-chat",
     "cmd-k": "mod.open:picker",
     "cmd-m": "window.minimize",
     "cmd-n": "space.new",
@@ -92,9 +94,7 @@
     "f2": "tab.rename",
     "f4": "project-search.next",
     "shift-f2": "space.rename",
-    "shift-f4": "project-search.prev",
-    "cmd-i": "mod.open:new-chat",
-    "cmd-alt-i": "new-chat.continue"
+    "shift-f4": "project-search.prev"
   },
   "layout:asks": {
     "cmd-shift-a": "tabs-asks.toggle"
@@ -241,6 +241,22 @@
     "ctrl-alt-x": "t3-tabs.close-pane",
     "ctrl-shift-tab": "t3-tabs.tab-prev",
     "ctrl-tab": "t3-tabs.tab-next"
+  },
+  "layout:main-folders": {
+    "alt-down": "space-folders.next",
+    "alt-up": "space-folders.prev",
+    "ctrl-shift-pagedown": "space-folders.next",
+    "ctrl-shift-pageup": "space-folders.prev",
+    "ctrl-space shift-n": "space-folders.next",
+    "ctrl-space shift-p": "space-folders.prev"
+  },
+  "layout:violet": {
+    "alt-down": "space-folders.next",
+    "alt-up": "space-folders.prev",
+    "ctrl-shift-pagedown": "space-folders.next",
+    "ctrl-shift-pageup": "space-folders.prev",
+    "ctrl-space shift-n": "space-folders.next",
+    "ctrl-space shift-p": "space-folders.prev"
   },
   "mod:asciicn-wallpaper": {
     "cmd-shift-w": "overlay.close",
@@ -434,20 +450,46 @@
     "cmd-v": "terminal.paste",
     "ctrl-v": "terminal.paste_image"
   },
-  "layout:main-folders": {
-    "alt-down": "space-folders.next",
-    "alt-up": "space-folders.prev",
-    "ctrl-shift-pagedown": "space-folders.next",
-    "ctrl-shift-pageup": "space-folders.prev",
-    "ctrl-space shift-n": "space-folders.next",
-    "ctrl-space shift-p": "space-folders.prev"
-  },
-  "layout:violet": {
-    "alt-down": "space-folders.next",
-    "alt-up": "space-folders.prev",
-    "ctrl-shift-pagedown": "space-folders.next",
-    "ctrl-shift-pageup": "space-folders.prev",
-    "ctrl-space shift-n": "space-folders.next",
-    "ctrl-space shift-p": "space-folders.prev"
+  "layout:flockbook": {
+    "cmd-t": "tab.new",
+    "cmd-w": "tab.close",
+    "cmd-shift-n": "space.new",
+    "cmd-1": "tab.select:1",
+    "cmd-2": "tab.select:2",
+    "cmd-3": "tab.select:3",
+    "cmd-4": "tab.select:4",
+    "cmd-5": "tab.select:5",
+    "cmd-6": "tab.select:6",
+    "cmd-7": "tab.select:7",
+    "cmd-8": "tab.select:8",
+    "cmd-9": "tab.select:9",
+    "cmd-shift-[": "tab.prev",
+    "cmd-shift-]": "tab.next",
+    "ctrl-tab": "tab.next",
+    "ctrl-shift-tab": "tab.prev",
+    "cmd-alt-up": "space.prev",
+    "cmd-alt-down": "space.next",
+    "cmd-ctrl-shift-left": "flockbook.move-left",
+    "cmd-ctrl-shift-right": "flockbook.move-right",
+    "ctrl-`": "flockbook.terminal",
+    "cmd-shift-i": "flockbook.needs",
+    "cmd-j": "flockbook.next",
+    "cmd-.": "flockbook.stop",
+    "cmd-shift-r": "flockbook.resources",
+    "cmd-b": "flockbook.sidebar",
+    "cmd-shift-h": "flockbook.history",
+    "cmd-f": "flockbook.find",
+    "cmd-g": "flockbook.find-next",
+    "cmd-shift-g": "flockbook.find-prev",
+    "cmd-=": "app.zoom_in",
+    "cmd--": "app.zoom_out",
+    "cmd-0": "app.zoom_reset",
+    "cmd-,": "app.settings",
+    "cmd-shift-,": "flockbook.settings",
+    "cmd-/": "app.help",
+    "cmd-shift-\\": "flockbook.overview",
+    "cmd-alt--": "flockbook.text-smaller",
+    "cmd-alt-=": "flockbook.text-larger",
+    "cmd-alt-0": "flockbook.text-default"
   }
 }
