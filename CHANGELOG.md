@@ -1,3 +1,7 @@
+### 2.100.0: 2027-01-02
+
+* Add Herdr app keys with cmd+k switcher
+
 ### 2.99.3: 2027-01-02
 
 * Fix restored hc agents missing from Herdr app

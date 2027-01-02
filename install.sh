@@ -905,6 +905,23 @@ setup_herdr() {
     fi
 }
 
+setup_herdr_app() {
+    local dotfiles_dir="$HOME/Projects/dotfiles"
+    local target="$HOME/.config/herdr-app/keys.json"
+
+    # Mac keys (cmd+k opens the switcher); the Linux app keeps its own defaults
+    if [[ "$OSTYPE" != "darwin"* ]]; then
+        return
+    fi
+
+    mkdir -p "$HOME/.config/herdr-app"
+    if [ -f "$target" ] && [ ! -L "$target" ]; then
+        mv "$target" "$target.backup.$(date +%s)"
+    fi
+    ln -sfn "$dotfiles_dir/herdr-app/keys.json" "$target"
+    print_success "Herdr app keys symlinked"
+}
+
 setup_model_backends() {
     local dotfiles_dir="$HOME/Projects/dotfiles"
 
@@ -1452,6 +1469,7 @@ main() {
     setup_tmux
     setup_zellij
     setup_herdr
+    setup_herdr_app
     setup_model_backends
     setup_antigravity
 
