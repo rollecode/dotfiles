@@ -9,12 +9,14 @@ ha() {
     return
   fi
 
-  local s="hc-$1" t
+  # Full path: the tmux server may run with systemd's PATH, without ~/.local/bin
+  local s="hc-$1" t hc_bin
+  hc_bin=$(command -v hc) || return 1
   for t in $(hc ls --json | jq -r --arg n "$1" '.terminals[].name // empty | select(. == $n or startswith($n + "-"))'); do
     if ! tmux has-session -t "=$s" 2>/dev/null; then
-      tmux new-session -d -s "$s" -n "$t" "hc attach $t"
+      tmux new-session -d -s "$s" -n "$t" "$hc_bin attach $t"
     elif ! tmux list-windows -t "=$s" -F '#W' | grep -qx "$t"; then
-      tmux new-window -d -t "=$s:" -n "$t" "hc attach $t"
+      tmux new-window -d -t "=$s:" -n "$t" "$hc_bin attach $t"
     fi
   done
 

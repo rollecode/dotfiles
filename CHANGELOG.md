@@ -1,3 +1,7 @@
+### 2.98.5: 2027-01-02
+
+* Fix ha tabs exiting at once
+
 ### 2.98.4: 2027-01-02
 
 * Remove real user name from restore tests
