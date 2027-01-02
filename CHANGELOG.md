@@ -1,3 +1,7 @@
+### 2.96.8: 2027-01-02
+
+* Change launcher from DMS to Switchblade
+
 ### 2.96.7: 2026-12-31
 
 * Add domain links and short lines rule

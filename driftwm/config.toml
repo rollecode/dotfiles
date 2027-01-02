@@ -1,7 +1,7 @@
 # driftwm config, 3.7.2026. Grounded in docs/config.md for 0.13.0
 # (validate with: driftwm --check-config). Everything omitted uses defaults.
 # Muscle memory mirrored from Hyprland: Super+Q terminal, Super+C close,
-# Super+K DMS launcher, Super+L DMS lock, Super+drag moves windows.
+# Super+K Switchblade launcher, Super+L DMS lock, Super+drag moves windows.
 # Canvas extras: Mod+0 zoom reset, Mod+W fit all, wheel on canvas zooms.
 
 focus_follows_mouse = true
@@ -18,6 +18,8 @@ autostart = [
   # dies with the login password and every login asks for a new keyring.
   "gnome-keyring-daemon --start --components=secrets,pkcs11",
   "swaybg -i /home/rolle/Pictures/Wallpapers/quantum-stars-bg.png -m fill",
+  # Launcher, hidden until Super+K.
+  "switchblade --background",
   # Signal starts hidden in the tray. Staggered so the login isn't a thundering
   # herd; the last step parks the camera back home.
   "sleep 9; exec signal-desktop --start-in-tray",
@@ -128,8 +130,9 @@ animate_paused = false
 "mod+e" = "home-toggle"                                    # moved from mod+a
 "mod+c" = "close-window"                                   # default was center-window
 "mod+shift+c" = "center-window"                            # center-window relocated
-"mod+k" = "spawn dms ipc call spotlight toggle"            # DMS launcher
-"ctrl+space" = "spawn dms ipc call spotlight toggle"       # DMS launcher, second bind
+# Way back to the DMS launcher: "spawn dms ipc call spotlight toggle"
+"mod+k" = "spawn switchblade --toggle"                      # Switchblade launcher
+"ctrl+space" = "spawn switchblade --toggle"                 # Switchblade launcher, second bind
 "mod+l" = "spawn dms ipc call lock lock"                   # DMS lock screen
 "mod+n" = "spawn dms ipc call notifications open"
 "mod+g" = "spawn /home/rolle/.local/bin/game-refocus"  # re-glue X focus to Proton game (satellite focus bug workaround)
@@ -235,7 +238,7 @@ mode = "3440x1440@144"
 # recent table header, so any [[window_rules]] in between would steal it.
 [outputs.hot_corners]
 top_right = "zoom-to-fit"
-bottom_left = "spawn dms ipc call spotlight toggle"
+bottom_left = "spawn switchblade --toggle"
 bottom_right = "cycle-windows forward"
 # VRR only while a fullscreen window owns the screen (feat/vrr build).
 # SHELVED 16.7.2026: the G34w-10 panel flickers whenever FreeSync is armed
