@@ -51,6 +51,21 @@ _hc_labels() {
   echo "--label herdr.space=${1%-[0-9]*} --label herdr.tab=$1"
 }
 
+# A free hc name from this folder: dotfiles, dotfiles-2, ... (home is "home")
+_hc_free_name() {
+  local base n=2 name
+  base=$(basename "$PWD" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9_\n-' '-' | cut -c1-28)
+  if [ "$PWD" = "$HOME" ] || [ -z "$base" ]; then
+    base=home
+  fi
+  name=$base
+  while hc get "$name" >/dev/null 2>&1; do
+    name=$base-$n
+    n=$((n + 1))
+  done
+  echo "$name"
+}
+
 # hc has a terminal NAME or NAME-*
 _hc_has() {
   hc ls --json | jq -e --arg n "$1" '[.terminals[].name // empty | select(. == $n or startswith($n + "-"))] | length > 0' >/dev/null
@@ -73,6 +88,12 @@ _hc_flag() {
 # else, or a name hc does not know, goes to tmux as before.
 tmux() {
   local name
+  if [ $# -eq 0 ] && [ -z "$TMUX" ]; then
+    name=$(_hc_free_name)
+    hc run --bg --keep --name "$name" $(_hc_labels "$name") >/dev/null && ha "$name"
+    return
+  fi
+
   case "$1" in
     a|at|attach|attach-session)
       name=$(_hc_flag -t "$@")

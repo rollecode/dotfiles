@@ -1,3 +1,7 @@
+### 2.100.1: 2027-01-02
+
+* Change bare tmux to open an hc agent
+
 ### 2.100.0: 2027-01-02
 
 * Add Herdr app keys with cmd+k switcher
