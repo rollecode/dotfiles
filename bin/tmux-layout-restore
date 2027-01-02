@@ -150,7 +150,7 @@ def tab_plan(session, tab, first_claude):
 
 
 def as_user(tab, line):
-    """The agent ran as another user (sudo su mastodon): back as that user, in
+    """The agent ran as another user (sudo su app): back as that user, in
     its folder, with that user's shell left when it exits."""
     script = "%s; exec bash" % shlex.join(["bash", "-ic", line])
     if tab.get("run_cwd"):

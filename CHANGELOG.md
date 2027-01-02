@@ -1,3 +1,7 @@
+### 2.98.4: 2027-01-02
+
+* Remove real user name from restore tests
+
 ### 2.98.3: 2027-01-02
 
 * Fix sudo agents missing from hc snapshot

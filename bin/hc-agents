@@ -75,7 +75,7 @@ def terminals():
             continue
         fg = info.get("foreground")
         if not fg:
-            # hc cannot see into another user's process (sudo su mastodon)
+            # hc cannot see into another user's process (sudo su app)
             pid, comm = descendant(info.get("pid"), AGENTS)
             fg = {"pid": pid, "name": comm}
         found.append({"name": t["name"], "cwd": fg.get("cwd") or info.get("cwd"),

@@ -17,19 +17,19 @@ assert lc("lobby", "claude", []) == "claude --resume abc-123"
 assert lc("nobody", "claude", ["claude", "--resume", "x"]) == "claude --resume x"
 assert lc("nobody", "claude", ["claude", "--resume"]) is None
 assert lc("srv", "ssh", ["ssh", "-p", "2222", "example.com"]) == "ssh -p 2222 example.com"
-assert lc("m", "sudo", ["sudo", "su", "mastodon"]) is None
+assert lc("m", "sudo", ["sudo", "su", "app"]) is None
 assert lc("m", "bash", []) is None
 
 def plan(cmd, argv, **tab): return r.tab_plan("nobody", dict(tab, cmd=cmd, argv=argv), False)
 
 assert plan("claude", ["claude", "--resume", "x"]) == ("claude --resume x", True)
-assert plan("claude", ["sudo", "su", "mastodon"]) == ("sudo su mastodon", False)
+assert plan("claude", ["sudo", "su", "app"]) == ("sudo su app", False)
 assert plan("claude", ["claude"], config_dir="/c") == ("CLAUDE_CONFIG_DIR=/c claude", False)
 assert plan("npm", ["npm", "run", "dev"]) == ("npm run dev", False)
 assert plan("bash", ["-bash"]) == ("", False)
 assert plan("claude", ["claude"], parked="claude --resume y") == ("claude --resume y", False)
 
-sudo = ("sudo su mastodon -c 'cd /opt/mastodon && bash -ic '\"'\"'claude --resume x'\"'\"'; exec bash'", True)
-assert plan("claude", ["claude", "--resume"], resume="x", run_as="mastodon", run_cwd="/opt/mastodon") == sudo
-assert plan("claude", ["claude", "--resume"], run_as="mastodon", run_cwd="/opt/mastodon")[1] is False
+sudo = ("sudo su app -c 'cd /opt/app && bash -ic '\"'\"'claude --resume x'\"'\"'; exec bash'", True)
+assert plan("claude", ["claude", "--resume"], resume="x", run_as="app", run_cwd="/opt/app") == sudo
+assert plan("claude", ["claude", "--resume"], run_as="app", run_cwd="/opt/app")[1] is False
 print("ok")
