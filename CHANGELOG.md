@@ -1,3 +1,7 @@
+### 2.101.1: 2027-01-02
+
+* Add Herdr layout keys for four layouts
+
 ### 2.101.0: 2027-01-02
 
 * Add coucou alert sounds to the Herdr app
