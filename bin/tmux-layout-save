@@ -169,8 +169,8 @@ def hc_agents(prev):
         if t["cmd"] in hca.AGENTS:
             if t["parked"]:
                 hca.unpark(t["name"])
-            tabs.append(dict(program_info(t["cmd"], t["pid"]), name=t["name"], cwd=t["cwd"],
-                             cmd=t["cmd"], core=core))
+            info = as_other_user(t["cmd"], t["pid"]) or program_info(t["cmd"], t["pid"])
+            tabs.append(dict(info, name=t["name"], cwd=t["cwd"], cmd=t["cmd"], core=core))
         elif t["parked"]:
             tabs.append({"name": t["name"], "cwd": t["cwd"], "cmd": t["cmd"],
                          "parked": t["parked"], "core": core})
