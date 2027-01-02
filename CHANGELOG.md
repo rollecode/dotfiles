@@ -1,3 +1,8 @@
+### 2.98.3: 2027-01-02
+
+* Fix sudo agents missing from hc snapshot
+* Change ha to open NAME-* terminals as tabs
+
 ### 2.98.2: 2027-01-02
 
 * Fix restore of agents run through sudo su
