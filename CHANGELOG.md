@@ -1,3 +1,7 @@
+### 2.101.8: 2027-01-02
+
+* Remove herdr-chat keys
+
 ### 2.101.7: 2027-01-02
 
 * Add Flockbook keys to Herdr app
