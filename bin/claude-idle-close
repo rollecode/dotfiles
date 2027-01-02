@@ -91,13 +91,12 @@ def started_at(pid):
     return time.time() - uptime + ticks / os.sysconf("SC_CLK_TCK")
 
 
-def check(save, pane, pid):
+def check(save, pid, screen):
     cfg = save.config_dir(pid) or os.path.expanduser("~/.claude")
     try:
         record = json.load(open(os.path.join(cfg, "sessions", "%s.json" % pid)))
     except (OSError, ValueError):
         record = None
-    screen = save.sh("tmux", "capture-pane", "-p", "-e", "-t", pane)
     jobs = [c for c in save.sh("ps", "-o", "comm=", "--ppid", pid).split() if c in SHELLS]
     used = last_used(cfg, record) if record else None
     started = started_at(pid)
@@ -117,6 +116,38 @@ def close(save, pane, pid, command):
     return "asked to exit, still running"
 
 
+def close_hc(hca, t, command):
+    """Like close, in an hc terminal. Agents started without a shell leave none
+    behind, so one is opened in their place to hold the command."""
+    os.kill(int(t["pid"]), signal.SIGTERM)
+    for _ in range(EXIT_SECONDS * 2):
+        time.sleep(0.5)
+        now = {x["name"]: x for x in hca.terminals() or []}.get(t["name"])
+        if now and now["cmd"] not in hca.SHELLS:
+            continue
+        if not now and not hca.open_shell(t["name"], t["cwd"]):
+            return "closed, no shell left for the command"
+        hca.park(t["name"], command)
+        hca.prefill(t["name"], command)
+        return "closed"
+    return "asked to exit, still running"
+
+
+def hc_tabs(save, restore, only, dry):
+    hca = load("hc-agents")
+    for t in hca.terminals() or []:
+        if t["cmd"] != "claude" or (only and t["pid"] not in only):
+            continue
+        result, used = check(save, t["pid"], hca.screen(t["name"]))
+        tab = dict(save.program_info("claude", t["pid"]), cmd="claude")
+        command = restore.launch_command(t["name"], tab, False)
+        if result == CLOSE and not command:
+            result = "no conversation id"
+        if result == CLOSE and not dry:
+            result = close_hc(hca, t, command)
+        print("hc %-21s %-8s %5.1f h  %-30s %s" % (t["name"], t["pid"], (time.time() - used) / 3600, result, command))
+
+
 def main():
     dry = "--dry-run" in sys.argv
     only = {a for a in sys.argv[1:] if a.isdigit()}
@@ -128,7 +159,7 @@ def main():
         pid = save.foreground_pid(shell)
         if cmd != "claude" or not pid or (only and pid not in only):
             continue
-        result, used = check(save, pane, pid)
+        result, used = check(save, pid, save.sh("tmux", "capture-pane", "-p", "-e", "-t", pane))
         tab = dict(save.pane_info(cmd, shell), cmd=cmd)
         command = restore.launch_command(session, tab, False)
         if result == CLOSE and not command:
@@ -136,6 +167,7 @@ def main():
         if result == CLOSE and not dry:
             result = close(save, pane, pid, command)
         print("%-24s %-8s %5.1f h  %-30s %s" % (session, pid, (time.time() - used) / 3600, result, command))
+    hc_tabs(save, restore, only, dry)
 
 
 if __name__ == "__main__":

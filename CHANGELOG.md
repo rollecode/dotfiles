@@ -1,3 +1,8 @@
+### 2.98.0: 2027-01-02
+
+* Add hc agents to login restore and idle close
+* Fix tmux snapshot going stale without windows
+
 ### 2.97.0: 2027-01-02
 
 * Add herdr-core helpers and agent templates
