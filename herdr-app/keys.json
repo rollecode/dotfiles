@@ -353,18 +353,6 @@
     "cmd-shift-w": "overlay.close",
     "ctrl-alt-x": "overlay.close"
   },
-  "layout:over9k": {
-    "ctrl-tab": "over9k.switcher",
-    "ctrl-shift-a": "mod.open:over9k-new-menu",
-    "ctrl-shift-k": "mod.open:over9k-search",
-    "ctrl-shift-w": "over9k.close-tab",
-    "ctrl-shift-x": "over9k.close-pane",
-    "ctrl-shift-m": "over9k.chat"
-  },
-  "mod:over9k-switcher": {
-    "ctrl-tab": "over9k-switcher.next",
-    "ctrl-shift-tab": "over9k-switcher.prev"
-  },
   "layout:asks": {
     "cmd-shift-a": "tabs-asks.toggle"
   },

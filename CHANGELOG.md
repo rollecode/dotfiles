@@ -1,3 +1,7 @@
+### 2.101.2: 2027-01-02
+
+* Remove over9k Herdr keys
+
 ### 2.101.1: 2027-01-02
 
 * Add Herdr layout keys for four layouts
