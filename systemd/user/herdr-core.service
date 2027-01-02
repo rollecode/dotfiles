@@ -1,0 +1,11 @@
+[Unit]
+Description=Start herdr-core for the Herdr app and Heeler
+Documentation=https://herdr.dev/core/
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=%h/.local/bin/herdr-core server start
+
+[Install]
+WantedBy=default.target
