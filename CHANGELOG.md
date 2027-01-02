@@ -1,3 +1,7 @@
+### 2.98.6: 2027-01-02
+
+* Change hn to work in zsh
+
 ### 2.98.5: 2027-01-02
 
 * Fix ha tabs exiting at once

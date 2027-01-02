@@ -41,6 +41,6 @@ hn() {
     set -- claude
   fi
 
-  printf -v line '%q ' "$@"
+  line=$(printf '%q ' "$@")
   hc run --bg --keep --name "$name" >/dev/null && hc send "$name" "$line" >/dev/null && ha "$name"
 }
