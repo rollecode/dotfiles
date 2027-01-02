@@ -77,26 +77,12 @@ def agy_conversation(pid):
 
 def pane_info(cmd, pane_pid):
     pid = foreground_pid(pane_pid)
-    agent = descendant(pid, cmd) if pid and cmd in ("claude", "agy") else ""
+    agent = load("hc-agents").descendant(pid, {cmd})[0] if pid and cmd in ("claude", "agy") else ""
     if agent and agent != pid:
         other = as_other_user(cmd, agent)
         if other:
             return other
     return program_info(cmd, pid)
-
-
-def descendant(pid, comm):
-    """First process named comm at or under pid."""
-    todo = [pid]
-    while todo:
-        p = todo.pop(0)
-        try:
-            if open("/proc/%s/comm" % p).read().strip() == comm:
-                return p
-        except OSError:
-            pass
-        todo += sh("pgrep", "-P", p).split()
-    return ""
 
 
 def as_other_user(cmd, pid):

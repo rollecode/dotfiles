@@ -45,6 +45,22 @@ def core_id():
     return "%s:%s" % (boot_id(), status["pid"]) if status and status.get("pid") else None
 
 
+def descendant(pid, names):
+    """First process at or under pid whose name is in names, as (pid, name)."""
+    todo = [str(pid)]
+    while todo:
+        p = todo.pop(0)
+        try:
+            comm = open("/proc/%s/comm" % p).read().strip()
+        except OSError:
+            continue
+        if comm in names:
+            return p, comm
+        r = subprocess.run(["pgrep", "-P", p], capture_output=True, text=True)
+        todo += r.stdout.split()
+    return "", ""
+
+
 def terminals():
     """Named live terminals with their foreground program, or None without hc."""
     listing = hc("ls")
@@ -57,7 +73,11 @@ def terminals():
         info = hc("get", t["name"])
         if not info:
             continue
-        fg = info.get("foreground") or {}
+        fg = info.get("foreground")
+        if not fg:
+            # hc cannot see into another user's process (sudo su mastodon)
+            pid, comm = descendant(info.get("pid"), AGENTS)
+            fg = {"pid": pid, "name": comm}
         found.append({"name": t["name"], "cwd": fg.get("cwd") or info.get("cwd"),
                       "cmd": fg.get("name") or "", "pid": str(fg.get("pid") or ""),
                       "shell": info.get("argv", [""])[0].rsplit("/", 1)[-1] in SHELLS,
